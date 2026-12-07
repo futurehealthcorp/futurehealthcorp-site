@@ -1,0 +1,50 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Heartline from '../../components/Heartline.astro';
+import StageBadge from '../../components/StageBadge.astro';
+import ProductIllustration from '../../components/ProductIllustration.astro';
+import ContactBand from '../../components/ContactBand.astro';
+import { getProducts } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const products = await getProducts();
+  return products.map((product) => {
+    if (!product.body?.trim()) throw new Error(`Product "${product.id}" has an empty body`);
+    return { params: { id: product.id }, props: { product } };
+  });
+}
+interface Props { product: CollectionEntry<'products'> }
+const { product } = Astro.props;
+const { name, tagline, stage, audience, image } = product.data;
+const { Content } = await render(product);
+---
+<Base title={name} description={tagline}>
+  <article class="section">
+    <div class="container">
+      <p class="eyebrow"><a href="/products/">Products</a></p>
+      <h1 class="page-title">{name}</h1>
+      <p class="lede">{tagline}</p>
+      <dl class="facts">
+        <div><dt>Stage</dt><dd><StageBadge stage={stage} /></dd></div>
+        <div><dt>For</dt><dd>{audience}</dd></div>
+      </dl>
+      <div class="visual">
+        {image ? <Image src={image} alt={name} widths={[640, 1280]} sizes="(min-width: 1024px) 40rem, 100vw" /> : <ProductIllustration id={product.id} label={name} />}
+      </div>
+      <Heartline variant="divider" />
+      <div class="prose"><Content /></div>
+    </div>
+  </article>
+  <ContactBand slot="before-footer" />
+</Base>
+
+<style>
+  .page-title { font-size: var(--fs-hero); }
+  .eyebrow a { color: inherit; text-decoration: none; }
+  .facts { display: flex; flex-wrap: wrap; gap: 1rem 3rem; margin: 2rem 0; }
+  .facts dt { font-size: var(--fs-small); color: var(--muted); }
+  .facts dd { margin: 0.25rem 0 0; }
+  .visual { max-width: 28rem; margin-bottom: 2rem; }
+</style>

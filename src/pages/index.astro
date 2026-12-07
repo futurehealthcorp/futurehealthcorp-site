@@ -2,7 +2,82 @@
 import Base from '../layouts/Base.astro';
 import Heartline from '../components/Heartline.astro';
 import ProductCard from '../components/ProductCard.astro';
-import { getProducts } from '../lib/content';
+import ContactBand from '../components/ContactBand.astro';
+import { getProducts, getPublishedPosts } from '../lib/content';
+
 const products = await getProducts();
+const posts = (await getPublishedPosts()).slice(0, 3);
+const fmt = new Intl.DateTimeFormat('en', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+const principles = [
+  { title: 'Signal first', text: 'Reliable sensing comes before any model. If the input is noisy, the insight is noise.' },
+  { title: 'Validated, not assumed', text: 'Accuracy is something we measure against reference devices, and we say where we are.' },
+  { title: 'Privacy by default', text: 'Health data is collected for a stated purpose and nothing else.' },
+];
 ---
-<Base><section class="section"><div class="container"><Heartline variant="hero" /><div class="grid-3">{products.map((p) => <ProductCard product={p} />)}</div></div></section></Base>
+<Base>
+  <section class="hero">
+    <div class="container">
+      <Heartline variant="hero" />
+      <div class="hero-grid">
+        <div>
+          <p class="eyebrow">Connected care</p>
+          <h1>Your health,<br />fully connected.</h1>
+        </div>
+        <div>
+          <p class="lede">We build sensing hardware and AI software that turn everyday physiological signals into care people can act on, at home, outdoors and in the clinic.</p>
+          <div class="actions">
+            <a class="btn" href="/contact/">Talk to us</a>
+            <a class="link-arrow" href="/products/">See what we're building</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--surface">
+    <div class="container">
+      <p class="eyebrow">What we're building</p>
+      <h2>{products.length === 1 ? 'One product line' : `${products.length} product lines`}, one data foundation.</h2>
+      <div class="grid-3 spaced">{products.map((p) => <ProductCard product={p} />)}</div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <p class="eyebrow">Approach</p>
+      <h2>How we work.</h2>
+      <div class="grid-3 spaced principles">
+        {principles.map((x) => <div><h3>{x.title}</h3><p>{x.text}</p></div>)}
+      </div>
+      <p><a class="link-arrow" href="/approach/">More on our approach</a></p>
+    </div>
+  </section>
+
+  {posts.length > 0 && (
+    <section class="section section--surface">
+      <div class="container">
+        <p class="eyebrow">Journal</p>
+        <h2>Notes on connected care.</h2>
+        <ul class="posts">
+          {posts.map((p) => (
+            <li><span>{fmt.format(p.data.date)}</span><a href={`/journal/${p.id}/`}>{p.data.title}</a></li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  <ContactBand slot="before-footer" />
+</Base>
+
+<style>
+  .hero { padding: 1rem 0 var(--space-section); }
+  .hero-grid { display: grid; gap: 1.5rem; margin-top: 1rem; }
+  @media (min-width: 1024px) { .hero-grid { grid-template-columns: 1.3fr 1fr; align-items: end; gap: 3rem; } }
+  .actions { display: flex; flex-wrap: wrap; gap: 1.25rem; align-items: center; margin-top: 1.5rem; }
+  .spaced { margin-top: 2rem; }
+  .principles h3 { color: var(--ink); }
+  .posts { list-style: none; padding: 0; margin: 1.5rem 0 0; }
+  .posts li { display: grid; grid-template-columns: 6rem 1fr; gap: 1rem; padding: 0.75rem 0; border-top: 1px solid var(--line); }
+  .posts span { color: var(--muted); font-size: var(--fs-small); }
+</style>
