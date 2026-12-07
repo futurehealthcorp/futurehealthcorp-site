@@ -1,22 +1,27 @@
 ---
 import { SITE } from '../lib/site';
 ---
-<form class="contact-form" name="Contact form" data-key={SITE.formKey} novalidate>
+<form class="contact-form" name="Contact form" method="post" aria-label="Contact form" data-key={SITE.formKey} data-email={SITE.email} novalidate>
   <div class="field"><label for="cf-name">Name</label><input id="cf-name" name="Name" autocomplete="name" required /></div>
   <div class="field"><label for="cf-email">Email</label><input id="cf-email" name="Email" type="email" autocomplete="email" required /></div>
   <div class="field"><label for="cf-org">Organisation <span class="opt">(optional)</span></label><input id="cf-org" name="Organisation" autocomplete="organization" /></div>
-  <div class="field"><label for="cf-msg">Message</label><textarea id="cf-msg" name="Message" rows="5" required></textarea></div>
+  <div class="field"><label for="cf-msg">Message</label><textarea id="cf-msg" name="Message" rows="5" maxlength="5000" required></textarea></div>
   <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
   <button class="btn" type="submit">Send message</button>
   <p class="status" role="status" aria-live="polite"></p>
 </form>
+<noscript><p>This form needs JavaScript. Email us at <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.</p></noscript>
 
 <script>
   document.querySelectorAll<HTMLFormElement>('form.contact-form').forEach((form) => {
     const status = form.querySelector<HTMLElement>('.status')!;
     const button = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+    const clear = () => { status.textContent = ''; delete status.dataset.state; };
+    form.addEventListener('input', () => { if (status.dataset.state === 'ok' || status.dataset.state === 'error') clear(); });
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (button.getAttribute('aria-disabled') === 'true') return;
+      form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input:not([type=checkbox]), textarea').forEach((el) => { el.value = el.value.trim(); });
       if (!form.reportValidity()) return;
       const fd = new FormData(form);
       const data: Record<string, string> = {
@@ -28,21 +33,35 @@ import { SITE } from '../lib/site';
       fd.forEach((v, k) => { data[k] = String(v); });
       if (data.botcheck) return;
       delete data.botcheck;
-      button.disabled = true;
+      button.setAttribute('aria-disabled', 'true');
+      status.dataset.state = 'sending';
       status.textContent = 'Sending...';
+      const fail = () => {
+        status.dataset.state = 'error';
+        status.textContent = 'Sorry, something went wrong. Please email us at ';
+        const a = document.createElement('a');
+        const addr = form.dataset.email ?? '';
+        a.href = `mailto:${addr}`;
+        a.textContent = addr;
+        status.append(a, '.');
+      };
       try {
         const r = await fetch('https://api.web3forms.com/submit', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
           body: JSON.stringify(data),
+          signal: AbortSignal.timeout(15000),
         });
         const j = await r.json();
-        if (r.ok && j.success) { status.textContent = 'Thank you. Your message has been sent.'; form.reset(); }
-        else status.textContent = 'Sorry, something went wrong. Please email us directly.';
+        if (r.ok && j.success) {
+          status.dataset.state = 'ok';
+          status.textContent = 'Thank you. Your message has been sent.';
+          form.reset();
+        } else fail();
       } catch {
-        status.textContent = 'Sorry, something went wrong. Please email us directly.';
+        fail();
       } finally {
-        button.disabled = false;
+        button.removeAttribute('aria-disabled');
       }
     });
   });
@@ -61,4 +80,7 @@ import { SITE } from '../lib/site';
   .hp { position: absolute; left: -9999px; }
   .status { min-height: 1.5em; margin: 0; color: var(--ink); }
   .btn { justify-self: start; }
+  .btn[aria-disabled='true'] { opacity: .6; cursor: default; }
+  .status[data-state='error'] { color: #9B2C2C; }
+  .status[data-state='ok'] { color: var(--accent); }
 </style>
