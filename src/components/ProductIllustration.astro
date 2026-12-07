@@ -1,10 +1,10 @@
 ---
-interface Props { id: string; label: string }
-const { id, label } = Astro.props;
+interface Props { id: string; label: string; decorative?: boolean }
+const { id, label, decorative = false } = Astro.props;
 const known = ['carefusion-ai', 'smart-bed', 'outdoor-monitoring'];
 const which = known.includes(id) ? id : 'generic';
 ---
-<svg class="illus" viewBox="0 0 120 60" role="img" aria-label={`Illustration: ${label}`}>
+<svg class="illus" viewBox="0 0 120 60" {...(decorative ? { 'aria-hidden': 'true', focusable: 'false' } : { role: 'img', 'aria-label': `Illustration: ${label}` })}>
   {which === 'carefusion-ai' && (
     <g>
       <rect class="ink" x="20" y="18" width="80" height="26" rx="13" />

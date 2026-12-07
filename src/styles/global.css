@@ -17,8 +17,8 @@ h3 { font-size: var(--fs-h3); font-weight: 600; letter-spacing: -0.01em; line-he
 h1, h2, h3 { overflow-wrap: break-word; }
 p { margin: 0.75em 0 0; color: var(--muted); }
 
-.container { width: 100%; max-width: var(--max); margin: 0 auto; padding: 0 var(--gutter); }
-.section { padding: var(--space-section) 0; border-top: 1px solid var(--line); }
+.container { width: 100%; max-width: var(--max); margin: 0 auto; padding-inline: var(--gutter); }
+.section { padding-block: var(--space-section); border-top: 1px solid var(--line); }
 .section--surface { background: var(--surface); }
 .eyebrow {
   font-size: 0.75rem; letter-spacing: 0.16em; text-transform: uppercase;
