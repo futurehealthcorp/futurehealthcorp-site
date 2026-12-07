@@ -13,6 +13,7 @@
 
   --font: 'Inter Variable', -apple-system, 'Helvetica Neue', Arial, sans-serif;
   --fs-hero: clamp(2.5rem, 6vw + 1rem, 4.25rem);
+  --fs-page: clamp(2.25rem, 4vw + 1rem, 3.25rem);
   --fs-h2: clamp(1.6rem, 2vw + 1rem, 2.25rem);
   --fs-h3: 1.125rem;
   --fs-body: 1rem;

@@ -1,12 +1,12 @@
 ---
 import Heartline from './Heartline.astro';
 ---
-<section class="band">
+<section class="band" aria-labelledby="contact-band-title">
   <div class="container">
     <Heartline variant="band" />
     <div class="row">
-      <h2>Working on connected care?<br />Let's talk.</h2>
-      <a class="cta" href="/contact/">Contact us</a>
+      <h2 id="contact-band-title">Working on connected care?<br />Let's talk.</h2>
+      <a class="btn btn--on-dark" href="/contact/">Contact us</a>
     </div>
   </div>
 </section>
@@ -15,5 +15,4 @@ import Heartline from './Heartline.astro';
   .band { background: var(--band-bg); color: var(--band-ink); padding: var(--space-section) 0 2.5rem; }
   .row { display: flex; flex-wrap: wrap; gap: 1.5rem; justify-content: space-between; align-items: flex-end; margin-top: 1.25rem; }
   h2 { color: var(--band-ink); }
-  .cta { background: var(--band-accent); color: var(--band-bg); padding: 0.7rem 1.15rem; border-radius: 4px; text-decoration: none; font-weight: 500; }
 </style>

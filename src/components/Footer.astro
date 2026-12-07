@@ -3,9 +3,11 @@ import { SITE } from '../lib/site';
 const year = new Date().getFullYear();
 ---
 <footer class="site-footer">
-  <div class="container row">
-    <span>&copy; {year} {SITE.name} &middot; <a href="/privacy/">Privacy</a></span>
-    <span>{SITE.disclaimer}</span>
+  <div class="container">
+    <div class="row">
+      <span>&copy; {year} {SITE.name} &middot; <a href="/privacy/">Privacy</a></span>
+      <span>{SITE.disclaimer}</span>
+    </div>
   </div>
 </footer>
 

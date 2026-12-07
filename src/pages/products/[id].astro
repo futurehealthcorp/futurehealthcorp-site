@@ -23,15 +23,19 @@ const { Content } = await render(product);
 <Base title={name} description={tagline}>
   <article class="section">
     <div class="container">
-      <p class="eyebrow"><a href="/products/">Products</a></p>
-      <h1 class="page-title">{name}</h1>
-      <p class="lede">{tagline}</p>
-      <dl class="facts">
-        <div><dt>Stage</dt><dd><StageBadge stage={stage} /></dd></div>
-        <div><dt>For</dt><dd>{audience}</dd></div>
-      </dl>
-      <div class="visual">
-        {image ? <Image src={image} alt={name} widths={[640, 1280]} sizes="(min-width: 1024px) 40rem, 100vw" /> : <ProductIllustration id={product.id} label={name} />}
+      <div class="head">
+        <div>
+          <p class="eyebrow"><a href="/products/">Products</a></p>
+          <h1 class="page-title">{name}</h1>
+          <p class="lede">{tagline}</p>
+          <dl class="facts">
+            <div><dt>Stage</dt><dd><StageBadge stage={stage} /></dd></div>
+            <div><dt>For</dt><dd>{audience}</dd></div>
+          </dl>
+        </div>
+        <div class="visual-panel">
+          {image ? <Image src={image} alt={name} widths={[640, 1280]} sizes="(min-width: 1024px) 40rem, 100vw" /> : <ProductIllustration id={product.id} label={name} size="large" />}
+        </div>
       </div>
       <Heartline variant="divider" />
       <div class="prose"><Content /></div>
@@ -41,10 +45,13 @@ const { Content } = await render(product);
 </Base>
 
 <style>
-  .page-title { font-size: var(--fs-hero); }
   .eyebrow a { color: inherit; text-decoration: none; }
-  .facts { display: flex; flex-wrap: wrap; gap: 1rem 3rem; margin: 2rem 0; }
+  .eyebrow a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .head { display: grid; gap: 2rem; margin-bottom: 2rem; }
+  @media (min-width: 1024px) { .head { grid-template-columns: 1.2fr 1fr; align-items: center; gap: 3rem; } }
+  .facts { display: flex; flex-wrap: wrap; gap: 1rem 3rem; margin: 2rem 0 0; }
   .facts dt { font-size: var(--fs-small); color: var(--muted); }
   .facts dd { margin: 0.25rem 0 0; }
-  .visual { max-width: 28rem; margin-bottom: 2rem; }
+  .visual-panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 2.5rem; display: grid; place-items: center; min-height: 14rem; }
+  .visual-panel :global(img) { max-width: 100%; height: auto; }
 </style>

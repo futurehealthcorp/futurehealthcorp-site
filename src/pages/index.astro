@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import Heartline from '../components/Heartline.astro';
 import ProductCard from '../components/ProductCard.astro';
 import ContactBand from '../components/ContactBand.astro';
+import { countWord } from '../lib/format';
 import { getProducts, getPublishedPosts } from '../lib/content';
 
 const products = await getProducts();
@@ -34,13 +35,15 @@ const principles = [
     </div>
   </section>
 
-  <section class="section section--surface">
-    <div class="container">
-      <p class="eyebrow">What we're building</p>
-      <h2>{products.length === 1 ? 'One product line' : `${products.length} product lines`}, one data foundation.</h2>
-      <div class="grid-3 spaced">{products.map((p) => <ProductCard product={p} />)}</div>
-    </div>
-  </section>
+  {products.length > 0 && (
+    <section class="section section--surface">
+      <div class="container">
+        <p class="eyebrow">What we're building</p>
+        <h2>{countWord(products.length)} product line{products.length === 1 ? '' : 's'}, one data foundation.</h2>
+        <div class="grid-3 spaced">{products.map((p) => <ProductCard product={p} />)}</div>
+      </div>
+    </section>
+  )}
 
   <section class="section">
     <div class="container">
@@ -60,9 +63,10 @@ const principles = [
         <h2>Notes on connected care.</h2>
         <ul class="posts">
           {posts.map((p) => (
-            <li><span>{fmt.format(p.data.date)}</span><a href={`/journal/${p.id}/`}>{p.data.title}</a></li>
+            <li><time datetime={p.data.date.toISOString().slice(0, 10)}>{fmt.format(p.data.date)}</time><a href={`/journal/${p.id}/`}>{p.data.title}</a></li>
           ))}
         </ul>
+        <p><a class="link-arrow" href="/journal/">All notes</a></p>
       </div>
     </section>
   )}
@@ -75,9 +79,8 @@ const principles = [
   .hero-grid { display: grid; gap: 1.5rem; margin-top: 1rem; }
   @media (min-width: 1024px) { .hero-grid { grid-template-columns: 1.3fr 1fr; align-items: end; gap: 3rem; } }
   .actions { display: flex; flex-wrap: wrap; gap: 1.25rem; align-items: center; margin-top: 1.5rem; }
-  .spaced { margin-top: 2rem; }
   .principles h3 { color: var(--ink); }
   .posts { list-style: none; padding: 0; margin: 1.5rem 0 0; }
   .posts li { display: grid; grid-template-columns: 6rem 1fr; gap: 1rem; padding: 0.75rem 0; border-top: 1px solid var(--line); }
-  .posts span { color: var(--muted); font-size: var(--fs-small); }
+  .posts time { color: var(--muted); font-size: var(--fs-small); }
 </style>
