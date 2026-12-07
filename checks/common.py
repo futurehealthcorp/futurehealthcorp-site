@@ -4,9 +4,17 @@ import re
 from pathlib import Path
 
 _META_REFRESH = re.compile(r"<meta\b[^>]*\brefresh\b[^>]*>", re.I)
-_REFRESH_URL = re.compile(r"url=([^\"'>\s]+)", re.I)
+_REFRESH_URL = re.compile(r"url=['\"]?([^\"'>\s]+)", re.I)
 _DROP = re.compile(r"(?is)<(script|style|template)\b[^>]*>.*?</\1>")
 _TAG = re.compile(r"(?s)<[^>]+>")
+_INLINE = re.compile(r"(?is)</?(?:a|abbr|b|code|em|i|small|span|strong|sub|sup)(?=[\s/>])[^>]*>")
+_ATTR = re.compile(
+    r"""(?is)\b(?:alt|title|aria-label|content)\s*=\s*(?:"([^"]*)"|'([^']*)')"""
+    r"""|\bhref\s*=\s*(?:"(tel:[^"]*)"|'(tel:[^']*)')"""
+)
+_LDJSON = re.compile(
+    r"""(?is)<script\b[^>]*\btype\s*=\s*["']?application/ld\+json["']?[^>]*>(.*?)</script>"""
+)
 
 
 def html_files(root):
@@ -36,5 +44,16 @@ def url_path(root, file):
 
 def visible_text(text):
     t = _DROP.sub(" ", text)
+    t = _INLINE.sub("", t)
     t = _TAG.sub(" ", t)
     return re.sub(r"\s+", " ", html.unescape(t)).strip()
+
+
+def attribute_text(text):
+    """Text that is not visible but still published: some attribute values,
+    tel: links and the raw bodies of JSON-LD blocks."""
+    parts = [m.group(1).strip() for m in _LDJSON.finditer(text)]
+    for m in _ATTR.finditer(_DROP.sub(" ", text)):
+        v = next(g for g in m.groups() if g is not None)
+        parts.append(html.unescape(v))
+    return " ".join(parts)

@@ -1,6 +1,8 @@
 import pytest
 
-from check_wording import RULES, scan
+from pathlib import Path
+
+from check_wording import RULES, main, scan
 from conftest import inject
 
 
@@ -8,26 +10,89 @@ def test_clean_site_passes(site):
     assert scan(site) == []
 
 
-def test_banned_words_inside_scripts_are_ignored(site):
-    # CLEAN_PAGE already has "clinical-grade" inside a <script>; only visible text counts.
-    assert scan(site) == []
+def test_banned_words_only_inside_script_pass(tmp_path):
+    (tmp_path / "index.html").write_text(
+        "<!doctype html><title>T</title><body><p>Hello</p>"
+        "<script>var s = 'clinical-grade FDA approved';</script></body>",
+        encoding="utf-8",
+    )
+    assert scan(tmp_path) == []
 
 
-@pytest.mark.parametrize("fragment,rule", [
-    ("<p>Our clinical-grade sensors</p>", "clinical-grade claim"),
-    ("<p>Clinical grade accuracy</p>", "clinical-grade claim"),
-    ("<p>FDA approved device</p>", "FDA claim"),
-    ("<p>FDA-cleared</p>", "FDA claim"),
-    ("<p>The #1 platform</p>", "ranking claim"),
-    ("<p>&#9733;&#9733;&#9733;&#9733;&#9733;</p>", "star rating"),
-    ("<p>7200 Tech Hub Circle</p>", "old address"),
-    ("<p>Call +1 (555) 010-0199</p>", "phone number"),
-    ("<p>Call 555-010-0199</p>", "phone number"),
-])
+CL, FDA, RANK, STAR, ADDR, PHONE, COMP = (
+    "clinical-grade claim", "FDA claim", "ranking claim", "star rating",
+    "old address", "phone number", "compliance claim",
+)
+
+POSITIVE = [
+    ("<p>Our clinical-grade sensors</p>", CL),
+    ("<p>Clinical grade accuracy</p>", CL),
+    ("<p>medical-grade device</p>", CL),
+    ("<p>hospital grade</p>", CL),
+    ("<p>clinically proven results</p>", CL),
+    ("<p>clinically validated</p>", CL),
+    ("<p>clinically tested</p>", CL),
+    ("<p>clinical\u2011grade</p>", CL),
+    ("<p>clinical&shy;grade</p>", CL),
+    ("<p>clinical-gra<b>de</b></p>", CL),
+    ("<p>FDA approved device</p>", FDA),
+    ("<p>FDA-cleared</p>", FDA),
+    ("<p>FDA-certified</p>", FDA),
+    ("<p>FDA registered facility</p>", FDA),
+    ("<p>FDA authorized</p>", FDA),
+    ("<p>cleared by the FDA</p>", FDA),
+    ("<p>approved by FDA</p>", FDA),
+    ("<p>FDA 510(k) pending</p>", FDA),
+    ("<p>HIPAA compliant</p>", COMP),
+    ("<p>HIPAA-certified</p>", COMP),
+    ("<p>CE marked</p>", COMP),
+    ("<p>CE-certified</p>", COMP),
+    ("<p>ISO 13485 certified</p>", COMP),
+    ("<p>The #1 platform</p>", RANK),
+    ("<p>No. 1 in care</p>", RANK),
+    ("<p>number one choice</p>", RANK),
+    ("<p>Number 1 choice</p>", RANK),
+    ("<p>&#9733;&#9733;&#9733;&#9733;&#9733;</p>", STAR),
+    ("<p>\u2606</p>", STAR),
+    ("<p>\u2b50</p>", STAR),
+    ("<p>\U0001f31f</p>", STAR),
+    ("<p>\u2730</p>", STAR),
+    ("<p>\u272a</p>", STAR),
+    ("<p>\u2b51</p>", STAR),
+    ("<p>5-star rated</p>", STAR),
+    ("<p>4.8 stars</p>", STAR),
+    ("<p>rated 5/5</p>", STAR),
+    ("<p>7200 Tech Hub Circle</p>", ADDR),
+    ("<p>Call +1 (555) 010-0199</p>", PHONE),
+    ("<p>Call 555-010-0199</p>", PHONE),
+    ("<p>Call +15550100199</p>", PHONE),
+    ("<p>Call +44 20 7946 0958</p>", PHONE),
+    ('<meta name="description" content="clinical-grade sensors">', CL),
+    ('<img src="/a.svg" alt="FDA approved">', FDA),
+    ('<a href="/x/" title="No. 1 choice">x</a>', RANK),
+    ('<a href="tel:+15550100199">Call us</a>', PHONE),
+    ('<script type="application/ld+json">{"telephone": "+1 555 010 0199"}</script>', PHONE),
+]
+
+
+@pytest.mark.parametrize("fragment,rule", POSITIVE)
 def test_each_rule_catches_its_pattern(site, fragment, rule):
     inject(site, fragment)
-    found = scan(site)
-    assert [r for _, r in found] == [rule]
+    assert [r for _, r in scan(site)] == [rule]
+
+
+def test_every_rule_has_a_positive_case():
+    assert {name for name, _ in RULES} == {rule for _, rule in POSITIVE}
+
+
+@pytest.mark.parametrize("fragment", [
+    "Issue #12", "#10302F", "Founded 2024", "May 8, 2024", "2024-05-08",
+    "version 1.2.3", "#1,000 units", "Section 1", "In development",
+    "Designed for clinical settings", "ISO 8601 dates",
+])
+def test_innocent_text_does_not_fire(site, fragment):
+    inject(site, f"<p>{fragment}</p>")
+    assert scan(site) == []
 
 
 def test_redirect_stubs_are_scanned_too(site):
@@ -36,13 +101,29 @@ def test_redirect_stubs_are_scanned_too(site):
 
 
 def test_report_never_prints_the_matched_text(site, capsys):
-    from check_wording import main
     inject(site, "<p>Call +1 (555) 010-0199</p>")
     assert main([str(site)]) == 1
     out = capsys.readouterr().out
     assert "010-0199" not in out and "phone number" in out
 
 
-def test_every_rule_has_a_test():
-    tested = {"clinical-grade claim", "FDA claim", "ranking claim", "star rating", "old address", "phone number"}
-    assert {name for name, _ in RULES} == tested
+def test_main_ok_on_clean_site(site, capsys):
+    assert main([str(site)]) == 0
+    assert "OK wording" in capsys.readouterr().out
+
+
+def test_main_without_argument_is_usage_error(capsys):
+    assert main([]) == 2
+    c = capsys.readouterr()
+    assert "usage" in (c.out + c.err).lower()
+
+
+def test_main_fails_on_missing_path(tmp_path, capsys):
+    missing = tmp_path / "nope"
+    assert main([str(missing)]) == 1
+    assert f"FAIL no HTML files found in {missing}" in capsys.readouterr().out
+
+
+def test_main_fails_on_dir_without_html(tmp_path, capsys):
+    assert main([str(tmp_path)]) == 1
+    assert "FAIL no HTML files found" in capsys.readouterr().out
