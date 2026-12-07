@@ -1,5 +1,10 @@
+import shutil
+from pathlib import Path
+
 from check_a11y import main, motion_problems, static_problems
 from conftest import inject
+
+HERO_VIDEO = Path(__file__).resolve().parents[2] / "public" / "media" / "hero.mp4"
 
 
 def test_clean_site_has_no_static_problems(site):
@@ -100,3 +105,42 @@ def test_bare_alt_attribute_is_valid(site):
     # minified HTML writes alt="" as a bare `alt`
     inject(site, '<img alt src="/a.svg">')
     assert static_problems(site) == []
+
+
+def test_video_with_autoplay_is_caught(site):
+    inject(site, '<video autoplay muted loop playsinline src="/v.mp4"></video>')
+    problems = static_problems(site)
+    assert problems == ["/: <video autoplay> ignores reduced motion"]
+    assert "reduced motion" in problems[0]
+
+
+def test_video_without_autoplay_passes(site):
+    inject(site, '<video muted loop playsinline src="/v.mp4"></video>')
+    assert static_problems(site) == []
+
+
+def test_autoplay_lookalikes_are_not_autoplay(site):
+    inject(site, '<video data-autoplay muted src="/autoplay.mp4" class="x-autoplay"></video>')
+    assert static_problems(site) == []
+
+
+def test_bare_autoplay_at_end_of_tag_is_caught(site):
+    inject(site, '<video muted\nautoplay>')
+    assert static_problems(site) == ["/: <video autoplay> ignores reduced motion"]
+
+
+def _with_video(site, fragment):
+    shutil.copy(HERO_VIDEO, site / "v.mp4")
+    inject(site, fragment)
+
+
+def test_video_playing_under_reduced_motion_is_caught(site):
+    _with_video(site, '<video muted loop playsinline autoplay src="/v.mp4"></video>')
+    assert "/: video playing under reduced motion" in motion_problems(site)
+
+
+def test_video_started_only_without_reduced_motion_passes(site):
+    _with_video(site, '<video muted loop playsinline src="/v.mp4"></video>'
+                      "<script>const v = document.querySelector('video');"
+                      "if (matchMedia('(prefers-reduced-motion: no-preference)').matches) v.play();</script>")
+    assert motion_problems(site) == []

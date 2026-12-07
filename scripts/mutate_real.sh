@@ -77,6 +77,15 @@ PY
 if grep -q 'prefers-reduced-motion' "$tmp"/d/_astro/*.css; then echo "MUTATION NOT APPLIED a11y: reduced-motion block removed"; exit 2; fi
 expect_fail "a11y: reduced-motion block removed" "reduced motion" python3 checks/check_a11y.py "$tmp/d"
 
+fresh; sed -i '' 's#<video #<video autoplay #' "$tmp/d/index.html"
+guard "$tmp/d/index.html" "<video autoplay " "a11y: hero video autoplays"
+expect_fail "a11y: hero video autoplays" "reduced motion" python3 checks/check_a11y.py "$tmp/d"
+
+# No autoplay attribute, so only the in-browser check can see this: the hero script plays under reduce.
+fresh; sed -i '' 's#(prefers-reduced-motion: no-preference)#(prefers-reduced-motion: reduce)#' "$tmp/d/index.html"
+guard "$tmp/d/index.html" "(prefers-reduced-motion: reduce)" "a11y: hero script plays under reduced motion"
+expect_fail "a11y: hero script plays under reduced motion" "video playing under reduced motion" python3 checks/check_a11y.py "$tmp/d"
+
 fresh; dd if=/dev/zero of="$tmp/d/big.bin" bs=1000 count=2100 2>/dev/null
 test -s "$tmp/d/big.bin" || { echo "MUTATION NOT APPLIED budget: 2.1 MB extra file"; exit 2; }
 expect_fail "budget: 2.1 MB extra file" "total " python3 checks/check_budget.py "$tmp/d"

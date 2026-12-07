@@ -1,0 +1,106 @@
+---
+import { Image } from 'astro:assets';
+import poster from '../assets/hero/poster.jpg';
+import Heartline from './Heartline.astro';
+---
+<section class="hero">
+  <div class="hero-media" aria-hidden="true">
+    <Image src={poster} alt="" widths={[800, 1214]} sizes="(max-aspect-ratio: 4/3) 1214px, 100vw" loading="eager" fetchpriority="high" class="hero-poster" />
+    <video class="hero-video" muted loop playsinline preload="none" data-hero-video>
+      <source src="/media/hero.mp4" type="video/mp4" />
+    </video>
+  </div>
+  <div class="hero-scrim" aria-hidden="true"></div>
+  <div class="hero-body">
+    <div class="container hero-content">
+      <div class="hero-text">
+        <p class="eyebrow">Connected care</p>
+        <h1>Your health,<br />fully connected.</h1>
+        <p class="lede">We build sensing hardware and AI software that turn everyday physiological signals into care people can act on, at home, outdoors and in the clinic.</p>
+        <div class="actions">
+          <a class="btn btn--on-dark" href="/contact/">Talk to us</a>
+          <a class="link-arrow" href="/products/">See what we're building</a>
+        </div>
+      </div>
+    </div>
+    <div class="hero-line"><Heartline variant="on-dark" /></div>
+  </div>
+</section>
+
+<script>
+  // The video never carries `autoplay`: it plays only when the visitor has not asked
+  // for reduced motion. Without JavaScript the poster image stays.
+  const v = document.querySelector<HTMLVideoElement>('[data-hero-video]');
+  const mq = matchMedia('(prefers-reduced-motion: no-preference)');
+  const sync = () => {
+    if (!v) return;
+    if (mq.matches) {
+      v.preload = 'auto';
+      v.play().catch(() => {});
+    } else {
+      v.pause();
+    }
+  };
+  v?.addEventListener('playing', () => v.setAttribute('data-playing', ''));
+  mq.addEventListener('change', sync);
+  sync();
+</script>
+
+<style>
+  .hero {
+    position: relative; overflow: hidden;
+    min-height: max(560px, 88vh);
+    display: grid; align-items: end;
+    color: var(--surface); background: var(--hero-scrim);
+  }
+  @media (max-width: 767px) { .hero { min-height: max(620px, 88vh); } }
+
+  .hero-media, .hero-scrim { position: absolute; inset: 0; }
+  .hero-media :global(.hero-poster), .hero-video {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; object-position: 65% center;
+  }
+  .hero-video { opacity: 0; }
+  .hero-video[data-playing] { opacity: 1; transition: opacity 0.6s; }
+
+  /* The footage is bright (morning sun, white bedding), so the scrim follows the text,
+     not fixed fractions of the frame. A top band keeps the overlaid header readable. */
+  .hero-scrim {
+    --top: linear-gradient(180deg, color-mix(in srgb, var(--hero-scrim) 55%, transparent) 0, transparent 8rem);
+    background: var(--top), linear-gradient(0deg,
+      color-mix(in srgb, var(--hero-scrim) 40%, transparent) 0%,
+      color-mix(in srgb, var(--hero-scrim) 15%, transparent) 100%);
+  }
+  /* Mobile and tablet: text sits at the bottom. Darken from the bottom up, measured from
+     the text block itself, so a longer block (narrow screens) gets a taller scrim. */
+  .hero-body { position: relative; }
+  .hero-body::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(0deg,
+      color-mix(in srgb, var(--hero-scrim) 92%, transparent) 0%,
+      color-mix(in srgb, var(--hero-scrim) 84%, transparent) calc(100% - 7rem),
+      transparent 100%);
+  }
+  /* Desktop: text sits on the left. Hold the scrim to the right edge of the text column
+     (container offset + gutter + text width), then let the picture through. */
+  @media (min-width: 1024px) {
+    .hero-body::before { display: none; }
+    .hero-scrim {
+      --text-end: calc(max(0px, (100% - var(--max)) / 2) + var(--gutter) + 34rem);
+      background: var(--top), linear-gradient(90deg,
+        color-mix(in srgb, var(--hero-scrim) 90%, transparent) 0,
+        color-mix(in srgb, var(--hero-scrim) 78%, transparent) var(--text-end),
+        color-mix(in srgb, var(--hero-scrim) 8%, transparent) calc(var(--text-end) + 18rem));
+    }
+  }
+
+  .hero-content { position: relative; padding-top: 7rem; padding-bottom: 2rem; }
+  .hero-text { max-width: 36rem; }
+  .hero h1 { color: var(--surface); }
+  .hero .eyebrow { color: var(--band-accent); }
+  .hero .lede { color: var(--band-ink); }
+  .hero .link-arrow { color: var(--surface); }
+  .hero :focus-visible { outline-color: var(--surface); }
+  .actions { display: flex; flex-wrap: wrap; gap: 1.25rem; align-items: center; margin-top: 1.5rem; }
+  .hero-line { position: relative; padding-bottom: 1.5rem; }
+</style>

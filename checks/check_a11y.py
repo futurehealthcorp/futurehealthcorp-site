@@ -2,7 +2,8 @@
 """Accessibility checks: text contrast of design tokens, alt text, lang, reduced motion.
 
 Reduced motion is checked with document.getAnimations() (CSS animations and
-transitions). SMIL animation is out of scope.
+transitions) and by looking for <video> elements that are playing; a <video
+autoplay> attribute is also rejected statically. SMIL animation is out of scope.
 
     python3 checks/check_a11y.py dist
 """
@@ -28,7 +29,7 @@ TEXT_PAIRS = [
     ("error", "bg", 4.5), ("error", "surface", 4.5),
     ("surface", "accent-hover", 4.5), ("band-bg", "band-accent-hover", 4.5),
     ("band-muted", "band-bg", 4.5),
-    ("surface", "hero-scrim", 4.5), ("band-ink", "hero-scrim", 4.5),
+    ("surface", "hero-scrim", 4.5), ("band-ink", "hero-scrim", 4.5), ("band-accent", "hero-scrim", 4.5),
 ]
 
 _IMG = re.compile(r"<img\b[^>]*>", re.I)
@@ -36,6 +37,8 @@ _SVG_IMG = re.compile(r"<svg\b[^>]*\brole=[\"']img[\"'][^>]*>", re.I)
 _ALT = re.compile(r"(?<=\s)alt(?=[\s=>/])", re.I)
 _LABEL = re.compile(r"""(?<![\w-])aria-label\s*=\s*(?:"[^"]+"|'[^']+')""", re.I)
 _HTML = re.compile(r"<html\b[^>]*>", re.I)
+# autoplay as an attribute name (preceded by whitespace), not data-autoplay or a value
+_VIDEO_AUTOPLAY = re.compile(r"<video\b[^>]*(?<=\s)autoplay(?=[\s=>/])[^>]*>", re.I)
 
 
 def static_problems(root):
@@ -49,6 +52,8 @@ def static_problems(root):
             out.append(f"{page}: <img> without alt")
         if any(not _LABEL.search(tag) for tag in _SVG_IMG.findall(text)):
             out.append(f"{page}: <svg role=img> without aria-label")
+        if _VIDEO_AUTOPLAY.search(text):
+            out.append(f"{page}: <video autoplay> ignores reduced motion")
         m = _HTML.search(raw)
         if not m or "lang=" not in m.group(0):
             out.append(f"{page}: <html> without lang")
@@ -65,6 +70,9 @@ _RUNNING = """() => document.getAnimations()
   })"""
 
 
+_PLAYING = "() => [...document.querySelectorAll('video')].filter(v => !v.paused).length"
+
+
 def motion_problems(root):
     root = Path(root)
     out = []
@@ -77,6 +85,10 @@ def motion_problems(root):
             page.wait_for_timeout(300)  # let load-time scripts start their transitions
             for el in page.evaluate(_RUNNING):
                 out.append(f"{path}: animation still running under reduced motion on {el}")
+            if page.locator("video").count():
+                page.wait_for_timeout(500)  # give a video time to start
+                if page.evaluate(_PLAYING) > 0:
+                    out.append(f"{path}: video playing under reduced motion")
         browser.close()
     return out
 
