@@ -1,0 +1,22 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../lib/site';
+---
+<Base title="Privacy" description="How the Future Health website handles personal information.">
+  <section class="section">
+    <div class="container prose">
+      <p class="eyebrow">Privacy</p>
+      <h1 class="page-title">Privacy notice</h1>
+      <h2>What this website collects</h2>
+      <p>This website does not use cookies, analytics or advertising trackers. If you send us a message through the contact form, we receive the details you enter: your name, email address, organisation if you provide it, and your message.</p>
+      <h2>How the contact form works</h2>
+      <p>Form submissions are relayed to our company mailbox by Web3Forms, a form-delivery service. We use what you send only to reply to you and to follow up on your enquiry.</p>
+      <h2>How long we keep it</h2>
+      <p>We keep correspondence for as long as it is needed for the conversation it belongs to, and delete it on request.</p>
+      <h2>Your choices</h2>
+      <p>To ask what we hold about you, or to have it corrected or deleted, email <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.</p>
+      <h2>Health information</h2>
+      <p>{SITE.disclaimer} Please do not send medical records or other sensitive health details through the contact form.</p>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,64 @@
+---
+import { SITE } from '../lib/site';
+---
+<form class="contact-form" name="Contact form" data-key={SITE.formKey} novalidate>
+  <div class="field"><label for="cf-name">Name</label><input id="cf-name" name="Name" autocomplete="name" required /></div>
+  <div class="field"><label for="cf-email">Email</label><input id="cf-email" name="Email" type="email" autocomplete="email" required /></div>
+  <div class="field"><label for="cf-org">Organisation <span class="opt">(optional)</span></label><input id="cf-org" name="Organisation" autocomplete="organization" /></div>
+  <div class="field"><label for="cf-msg">Message</label><textarea id="cf-msg" name="Message" rows="5" required></textarea></div>
+  <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+  <button class="btn" type="submit">Send message</button>
+  <p class="status" role="status" aria-live="polite"></p>
+</form>
+
+<script>
+  document.querySelectorAll<HTMLFormElement>('form.contact-form').forEach((form) => {
+    const status = form.querySelector<HTMLElement>('.status')!;
+    const button = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!form.reportValidity()) return;
+      const fd = new FormData(form);
+      const data: Record<string, string> = {
+        access_key: form.dataset.key ?? '',
+        subject: `${location.hostname}: ${form.getAttribute('name')} (${location.pathname})`,
+        from_name: `${location.hostname} website`,
+        replyto: String(fd.get('Email') ?? ''),
+      };
+      fd.forEach((v, k) => { data[k] = String(v); });
+      if (data.botcheck) return;
+      delete data.botcheck;
+      button.disabled = true;
+      status.textContent = 'Sending...';
+      try {
+        const r = await fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify(data),
+        });
+        const j = await r.json();
+        if (r.ok && j.success) { status.textContent = 'Thank you. Your message has been sent.'; form.reset(); }
+        else status.textContent = 'Sorry, something went wrong. Please email us directly.';
+      } catch {
+        status.textContent = 'Sorry, something went wrong. Please email us directly.';
+      } finally {
+        button.disabled = false;
+      }
+    });
+  });
+</script>
+
+<style>
+  .contact-form { display: grid; gap: 1.1rem; max-width: 34rem; }
+  .field { display: grid; gap: 0.35rem; }
+  label { font-size: 0.875rem; font-weight: 500; }
+  .opt { color: var(--muted); font-weight: 400; }
+  input, textarea {
+    font: inherit; color: var(--ink); background: var(--surface);
+    border: 1px solid var(--line); border-radius: 4px; padding: 0.65rem 0.75rem;
+  }
+  input:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: transparent; }
+  .hp { position: absolute; left: -9999px; }
+  .status { min-height: 1.5em; margin: 0; color: var(--ink); }
+  .btn { justify-self: start; }
+</style>
