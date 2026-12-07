@@ -14,6 +14,16 @@ const principles = [
   { title: 'Validated, not assumed', text: 'Accuracy should be measured, not claimed. We describe every product by the stage it has actually reached.' },
   { title: 'Privacy by default', text: 'Health data is collected for a stated purpose and nothing else.' },
 ];
+const steps = [
+  { n: '01', title: 'Sense', text: 'Hardware designed for the place it is used: an exam room, a ward, a trail. Good care starts with a clean signal.' },
+  { n: '02', title: 'Understand', text: 'Software that turns raw signals into something a person can read: a draft note, a trend, a timely flag.' },
+  { n: '03', title: 'Act', text: 'The output goes to the people who decide. Clinicians and users stay in charge of every next step.' },
+];
+const involve = [
+  { title: 'Early evaluation', text: 'For clinics and care facilities that want to try a product in their own setting as it matures, and shape it with their feedback.' },
+  { title: 'Research collaboration', text: 'For research teams studying sensing, sleep, movement or clinical documentation who want to work with us on study design and data.' },
+  { title: 'Integration partners', text: 'For companies whose systems our products need to work with, from health records to care-home software.' },
+];
 ---
 <Base overlayHeader>
   <Hero />
@@ -30,12 +40,34 @@ const principles = [
 
   <section class="section">
     <div class="container">
+      <p class="eyebrow">How it fits together</p>
+      <h2>From signal to care.</h2>
+      <ol class="steps spaced">
+        {steps.map((x) => <li><span class="num">{x.n}</span><h3>{x.title}</h3><p>{x.text}</p></li>)}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section section--surface">
+    <div class="container">
       <p class="eyebrow">Approach</p>
       <h2>How we work.</h2>
       <div class="grid-3 spaced principles">
         {principles.map((x) => <div><h3>{x.title}</h3><p>{x.text}</p></div>)}
       </div>
       <p><a class="link-arrow" href="/approach/">More on our approach</a></p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <p class="eyebrow">Work with us</p>
+      <h2>Ways to get involved.</h2>
+      <div class="grid-3 spaced">
+        {involve.map((x) => (
+          <div class="card"><h3>{x.title}</h3><p>{x.text}</p><p><a class="link-arrow" href="/contact/">Get in touch</a></p></div>
+        ))}
+      </div>
     </div>
   </section>
 
@@ -58,6 +90,23 @@ const principles = [
 </Base>
 
 <style>
+  .steps { list-style: none; padding: 0; margin-bottom: 0; display: grid; gap: 2rem; grid-template-columns: 1fr; }
+  .steps h3 { margin: 0.25rem 0 0.5rem; }
+  .steps p { margin: 0; }
+  .num { color: var(--accent); font-variant-numeric: tabular-nums; font-feature-settings: 'tnum'; font-weight: 600; font-size: var(--fs-small); letter-spacing: 0.04em; }
+  @media (min-width: 768px) {
+    .steps { grid-template-columns: repeat(3, 1fr); gap: 0; }
+    .steps li { padding-inline: 1.75rem; }
+    .steps li:first-child { padding-left: 0; }
+    .steps li:last-child { padding-right: 0; }
+  }
+  @media (min-width: 1024px) {
+    .steps li + li { border-left: 1px solid var(--line); }
+  }
+  .card { background: var(--surface); border: 1px solid var(--line); border-top: 3px solid var(--signal); padding: 1.5rem; display: flex; flex-direction: column; }
+  .card h3 { color: var(--ink); margin-top: 0; }
+  .card p { margin: 0 0 1rem; }
+  .card p:last-child { margin: auto 0 0; padding-top: 0.5rem; }
   .principles h3 { color: var(--ink); }
   .posts { list-style: none; padding: 0; margin: 1.5rem 0 0; }
   .posts li { display: grid; grid-template-columns: 6rem 1fr; gap: 1rem; padding: 0.75rem 0; border-top: 1px solid var(--line); }
