@@ -62,6 +62,10 @@ POSITIVE = [
     ("<p>5-star rated</p>", STAR),
     ("<p>4.8 stars</p>", STAR),
     ("<p>rated 5/5</p>", STAR),
+    ("<p>4.8/5 stars</p>", STAR),
+    ("<p>3 / 5 rating</p>", STAR),
+    ('<a href="tel:5550100199">x</a>', PHONE),
+    ('<a href="tel:+44-20-7946-0958">x</a>', PHONE),
     ("<p>7200 Tech Hub Circle</p>", ADDR),
     ("<p>Call +1 (555) 010-0199</p>", PHONE),
     ("<p>Call 555-010-0199</p>", PHONE),
@@ -89,6 +93,7 @@ def test_every_rule_has_a_positive_case():
     "Issue #12", "#10302F", "Founded 2024", "May 8, 2024", "2024-05-08",
     "version 1.2.3", "#1,000 units", "Section 1", "In development",
     "Designed for clinical settings", "ISO 8601 dates",
+    "Released 1/5/2026", "Step 3/5 done", "Tel: call us",
 ])
 def test_innocent_text_does_not_fire(site, fragment):
     inject(site, f"<p>{fragment}</p>")
