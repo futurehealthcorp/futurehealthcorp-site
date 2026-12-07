@@ -1,4 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
+import Heartline from '../components/Heartline.astro';
+import ProductCard from '../components/ProductCard.astro';
+import { getProducts } from '../lib/content';
+const products = await getProducts();
 ---
-<Base><div class="container section"><h1>Future Health</h1></div></Base>
+<Base><div class="container section"><Heartline variant="hero" /><div class="grid-3">{products.map((p) => <ProductCard product={p} />)}</div></div></Base>
