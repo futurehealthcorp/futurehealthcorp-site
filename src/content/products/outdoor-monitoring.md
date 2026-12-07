@@ -1,6 +1,6 @@
 ---
 name: Outdoor Health Monitoring
-tagline: A smartwatch and smart ring built for altitude, heat and long days outside.
+tagline: A smartwatch and smart ring designed for altitude, heat and long days outside.
 stage: in-development
 order: 3
 audience: Outdoor athletes and active people
@@ -8,11 +8,11 @@ audience: Outdoor athletes and active people
 
 ## The problem
 
-Most wearables are designed for the office and the gym. On a mountain trail, in the heat or over a twelve-hour day, people need readings they can rely on and devices that keep going.
+Most wearables are designed for the office and the gym. On a mountain trail, in the heat or over a twelve-hour day, people need devices that keep going and guidance they can act on.
 
 ## What we're building
 
-A smartwatch and a smart ring that work together to track heart rate, activity intensity and recovery, built for durability and comfort in demanding conditions. The goal is clear, timely guidance rather than more charts.
+A smartwatch and a smart ring designed to work together to track heart rate, activity intensity and recovery, with durability and comfort as design constraints. The goal is clear, timely guidance rather than more charts.
 
 ## Where we are
 
