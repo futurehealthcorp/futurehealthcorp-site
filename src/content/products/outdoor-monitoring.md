@@ -4,6 +4,9 @@ tagline: A smartwatch and smart ring designed for altitude, heat and long days o
 stage: in-development
 order: 3
 audience: Outdoor athletes and active people
+image: ../../assets/products/outdoor-trail.jpg
+imageAlt: A trail runner seen from behind on a rocky mountain ridge at sunset
+imageNote: illustrative
 ---
 
 ## The problem
