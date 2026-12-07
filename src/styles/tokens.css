@@ -1,17 +1,18 @@
 :root {
-  --bg: #F7FAFA;
+  --bg: #F6F9F8;
   --surface: #FFFFFF;
-  --ink: #10302F;
-  --muted: #4A6463;
-  --signal: #0FA3A3;      /* lines and graphics only: too light for text */
-  --accent: #0B7F80;      /* text, links, buttons */
-  --accent-hover: #096A6B;
-  --line: #D5E3E2;
-  --band-bg: #10302F;
-  --band-ink: #E6F1F0;
-  --band-accent: #5FD0CF;
-  --band-accent-hover: #8FE0DF;
-  --band-muted: #B7C7C6;   /* rgba(230,241,240,.78) over --band-bg, as a solid */
+  --ink: #152F43;
+  --muted: #4B6070;
+  --signal: #20A683;      /* lines and graphics only: too light for text */
+  --accent: #157A60;      /* text, links, buttons */
+  --accent-hover: #10634E;
+  --line: #D6E3DF;
+  --band-bg: #152F43;
+  --band-ink: #E8F0F2;
+  --band-accent: #4FD1A5;
+  --band-accent-hover: #7FE0BF;
+  --band-muted: #B4C3CC;
+  --hero-scrim: #0E2230;   /* hero gradient; white text sits on it */
   --error: #9B2C2C;
 
   --font: 'Inter Variable', -apple-system, 'Helvetica Neue', Arial, sans-serif;

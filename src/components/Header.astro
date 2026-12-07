@@ -1,5 +1,12 @@
 ---
+import { Image } from 'astro:assets';
+import mark from '../assets/brand/mark.png';
+import markRev from '../assets/brand/mark-reversed.png';
+import word from '../assets/brand/wordmark.png';
+import wordRev from '../assets/brand/wordmark-reversed.png';
 import { getPublishedPosts } from '../lib/content';
+interface Props { overlay?: boolean }
+const { overlay = false } = Astro.props;
 const posts = await getPublishedPosts();
 const links = [
   { href: '/products/', label: 'Products' },
@@ -9,9 +16,12 @@ const links = [
 const path = Astro.url.pathname;
 const current = (href: string) => (path === href ? 'page' : path.startsWith(href) ? 'true' : undefined);
 ---
-<header class="site-header">
+<header class:list={['site-header', { 'site-header--overlay': overlay }]}>
   <div class="container bar">
-    <a class="brand" href="/">FUTURE HEALTH</a>
+    <a class="brand" href="/" aria-label="Future Health home">
+      <Image src={overlay ? markRev : mark} alt="" height={36} densities={[1, 2]} loading="eager" />
+      <Image src={overlay ? wordRev : word} alt="" height={17} densities={[1, 2]} loading="eager" class="brand-word" />
+    </a>
     <nav class="nav-desktop" aria-label="Primary">
       {links.map((l) => <a href={l.href} aria-current={current(l.href)}>{l.label}</a>)}
       <a class="btn" href="/contact/" aria-current={current('/contact/')}>Contact</a>
@@ -29,7 +39,9 @@ const current = (href: string) => (path === href ? 'page' : path.startsWith(href
 <style>
   .site-header { background: var(--bg); border-bottom: 1px solid var(--line); }
   .bar { display: flex; align-items: center; justify-content: space-between; height: 4rem; }
-  .brand { font-weight: 600; letter-spacing: 0.06em; color: var(--ink); text-decoration: none; font-size: 0.9375rem; }
+  .brand { display: flex; align-items: center; gap: 0.6rem; text-decoration: none; }
+  .brand :global(img) { width: auto; display: block; }
+  @media (max-width: 400px) { .brand { gap: 0.45rem; } }
   .nav-desktop { display: none; gap: 1.75rem; align-items: center; font-size: 0.9375rem; }
   .nav-desktop a:not(.btn) { color: var(--muted); text-decoration: none; }
   .nav-desktop a[aria-current]:not(.btn) { color: var(--ink); }
@@ -40,7 +52,7 @@ const current = (href: string) => (path === href ? 'page' : path.startsWith(href
   .nav-mobile[open] summary::after { transform: rotate(180deg); }
   .nav-mobile summary::-webkit-details-marker { display: none; }
   .nav-mobile nav {
-    position: absolute; right: 0; top: 3rem; box-shadow: 0 8px 24px rgba(16,48,47,.08); z-index: 5; min-width: 12rem;
+    position: absolute; right: 0; top: 3rem; box-shadow: 0 8px 24px color-mix(in srgb, var(--ink) 8%, transparent); z-index: 5; min-width: 12rem;
     background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
     display: flex; flex-direction: column; padding: 0.5rem 0;
   }
