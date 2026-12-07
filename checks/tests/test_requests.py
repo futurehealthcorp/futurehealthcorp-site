@@ -1,3 +1,4 @@
+import inspect
 from check_requests import check, classify_navigation, main, static_problems
 import check_requests
 import pytest
@@ -160,3 +161,7 @@ def test_main_reports_static_problem(site, capsys):
     inject(site, '<link rel="preconnect" href="https://cdn.example.test">')
     assert main([str(site)]) == 1
     assert "FAIL external request /: cdn.example.test (static)" in capsys.readouterr().out
+
+
+def test_production_settle_default_is_not_shortened():
+    assert inspect.signature(check).parameters["settle_ms"].default == 1500
