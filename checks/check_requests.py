@@ -26,6 +26,10 @@ from serve import serve  # noqa: E402
 
 ALLOWED_HOSTS = {"api.web3forms.com"}
 VIEWPORTS = [(1440, 900), (390, 844)]
+# <link rel> values that make the browser fetch the target; "me", "canonical",
+# "alternate" (alone) and friends are plain metadata and not resources.
+FETCHING_RELS = {"stylesheet", "icon", "apple-touch-icon", "mask-icon", "manifest",
+                 "preload", "prefetch", "modulepreload", "preconnect", "dns-prefetch"}
 
 _CSS_URL = re.compile(r"""url\(\s*(['"]?)(.*?)\1\s*\)""", re.I | re.S)
 _SRC_ATTRS = {"script": ["src"], "img": ["src", "srcset"], "source": ["src", "srcset"],
@@ -44,7 +48,7 @@ def _own_hosts(root):
     cname = Path(root) / "CNAME"
     if not cname.is_file():
         return set()
-    name = cname.read_text(encoding="utf-8").strip().lower()
+    name = cname.read_text(encoding="utf-8").strip().lower().removeprefix("www.")
     return {name, "www." + name} if name else set()
 
 
@@ -65,12 +69,21 @@ class _Resources(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.urls = []
+        self._in_style = False
+
+    def handle_endtag(self, tag):
+        if tag == "style":
+            self._in_style = False
+
+    def handle_data(self, data):
+        if self._in_style:
+            self.urls += [m.group(2) for m in _CSS_URL.finditer(data)]
 
     def handle_starttag(self, tag, attrs):
         a = {k: v for k, v in attrs if v is not None}
+        self._in_style = tag == "style"
         if tag == "link" and a.get("href"):
-            rels = set(a.get("rel", "").lower().split())
-            if not rels & {"canonical", "alternate"}:
+            if set(a.get("rel", "").lower().split()) & FETCHING_RELS:
                 self.urls.append(a["href"])
         for name in _SRC_ATTRS.get(tag, []):
             if name in a:
@@ -114,24 +127,25 @@ def _scroll_through(page):
     )
 
 
-def check(root):
+def check(root, settle_ms=1500, viewports=VIEWPORTS):
     """Browser pass: load every page at desktop and mobile widths."""
     root = Path(root)
     problems = set()
     with serve(root) as base, sync_playwright() as p:
         own = urlparse(base).netloc
+        own_domain = _own_hosts(root)
         browser = p.chromium.launch()
         try:
-            for width, height in VIEWPORTS:
+            for width, height in viewports:
                 ctx = browser.new_context(viewport={"width": width, "height": height},
                                           service_workers="block")
                 current = {"path": "/"}
 
                 def on_route(route):
                     url = urlparse(route.request.url)
-                    if url.scheme in ("data", "blob") or url.netloc == own:
+                    if url.netloc == own:
                         return route.continue_()
-                    if url.hostname not in ALLOWED_HOSTS:
+                    if url.hostname not in ALLOWED_HOSTS and url.hostname not in own_domain:
                         problems.add(f"{current['path']}: {url.hostname}")
                     return route.abort()
 
@@ -146,7 +160,7 @@ def check(root):
                             problems.add(f"{current['path']}: {bad}")
                             continue
                         _scroll_through(page)
-                        page.wait_for_timeout(1500)
+                        page.wait_for_timeout(settle_ms)
                     except Exception as e:  # noqa: BLE001
                         problems.add(f"{current['path']}: navigation failed ({type(e).__name__})")
                 ctx.close()
