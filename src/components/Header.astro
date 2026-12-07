@@ -7,20 +7,20 @@ const links = [
   ...(posts.length ? [{ href: '/journal/', label: 'Journal' }] : []),
 ];
 const path = Astro.url.pathname;
-const isCurrent = (href: string) => path.startsWith(href);
+const current = (href: string) => (path === href ? 'page' : path.startsWith(href) ? 'true' : undefined);
 ---
 <header class="site-header">
   <div class="container bar">
     <a class="brand" href="/">FUTURE HEALTH</a>
-    <nav class="nav-desktop" aria-label="Main">
-      {links.map((l) => <a href={l.href} aria-current={isCurrent(l.href) ? 'page' : undefined}>{l.label}</a>)}
-      <a class="btn" href="/contact/">Contact</a>
+    <nav class="nav-desktop" aria-label="Primary">
+      {links.map((l) => <a href={l.href} aria-current={current(l.href)}>{l.label}</a>)}
+      <a class="btn" href="/contact/" aria-current={current('/contact/')}>Contact</a>
     </nav>
     <details class="nav-mobile">
-      <summary aria-label="Menu">Menu</summary>
-      <nav aria-label="Main mobile">
-        {links.map((l) => <a href={l.href}>{l.label}</a>)}
-        <a href="/contact/">Contact</a>
+      <summary>Menu</summary>
+      <nav aria-label="Primary">
+        {links.map((l) => <a href={l.href} aria-current={current(l.href)}>{l.label}</a>)}
+        <a href="/contact/" aria-current={current('/contact/')}>Contact</a>
       </nav>
     </details>
   </div>
@@ -32,13 +32,15 @@ const isCurrent = (href: string) => path.startsWith(href);
   .brand { font-weight: 600; letter-spacing: 0.06em; color: var(--ink); text-decoration: none; font-size: 0.9375rem; }
   .nav-desktop { display: none; gap: 1.75rem; align-items: center; font-size: 0.9375rem; }
   .nav-desktop a:not(.btn) { color: var(--muted); text-decoration: none; }
-  .nav-desktop a[aria-current='page'] { color: var(--ink); }
+  .nav-desktop a[aria-current]:not(.btn) { color: var(--ink); }
   .nav-desktop .btn { padding: 0.5rem 0.9rem; }
   .nav-mobile { position: relative; }
-  .nav-mobile summary { list-style: none; cursor: pointer; font-size: 0.9375rem; color: var(--ink); padding: 0.5rem 0; }
+  .nav-mobile summary { list-style: none; cursor: pointer; font-size: 0.9375rem; color: var(--ink); padding: 0.75rem 0.5rem; min-height: 44px; display: flex; align-items: center; gap: 0.35rem; }
+  .nav-mobile summary::after { content: '\25BE'; }
+  .nav-mobile[open] summary::after { transform: rotate(180deg); }
   .nav-mobile summary::-webkit-details-marker { display: none; }
   .nav-mobile nav {
-    position: absolute; right: 0; top: 2.5rem; z-index: 5; min-width: 12rem;
+    position: absolute; right: 0; top: 3rem; box-shadow: 0 8px 24px rgba(16,48,47,.08); z-index: 5; min-width: 12rem;
     background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
     display: flex; flex-direction: column; padding: 0.5rem 0;
   }

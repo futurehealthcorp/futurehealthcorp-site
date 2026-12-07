@@ -5,6 +5,7 @@
   --muted: #4A6463;
   --signal: #0FA3A3;      /* lines and graphics only: too light for text */
   --accent: #0B7F80;      /* text, links, buttons */
+  --accent-hover: #096A6B;
   --line: #D5E3E2;
   --band-bg: #10302F;
   --band-ink: #E6F1F0;
