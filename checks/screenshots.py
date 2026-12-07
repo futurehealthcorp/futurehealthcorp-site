@@ -33,6 +33,14 @@ def shoot(root, out_dir):
                 if resp is None or not resp.ok:
                     errors.append(f"{page.url}: HTTP {resp.status if resp else 'no response'}")
                     continue
+                # Scroll through the page so lazy-loaded images are in the shot.
+                page.evaluate("""async () => {
+                  for (let y = 0; y < document.body.scrollHeight; y += innerHeight / 2) {
+                    scrollTo(0, y); await new Promise(r => setTimeout(r, 60));
+                  }
+                  scrollTo(0, 0);
+                  await Promise.all([...document.images].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })));
+                }""")
                 name = (path.strip("/").replace("/", "_") or "home") + f"-{label}.png"
                 page.screenshot(path=str(out_dir / name), full_page=True)
                 shots.append(out_dir / name)
