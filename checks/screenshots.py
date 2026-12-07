@@ -29,7 +29,10 @@ def shoot(root, out_dir):
             page.on("pageerror", lambda e, page_=page: errors.append(f"{page_.url}: {e}"))
             for f in content_pages(root):
                 path = url_path(root, f)
-                page.goto(base + path, wait_until="networkidle")
+                resp = page.goto(base + path, wait_until="networkidle")
+                if resp is None or not resp.ok:
+                    errors.append(f"{page.url}: HTTP {resp.status if resp else 'no response'}")
+                    continue
                 name = (path.strip("/").replace("/", "_") or "home") + f"-{label}.png"
                 page.screenshot(path=str(out_dir / name), full_page=True)
                 shots.append(out_dir / name)

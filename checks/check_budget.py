@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fail if the built site exceeds its size budget.
+"""Fail if the built site exceeds its size budget (uncompressed bytes).
 
     python3 checks/check_budget.py dist
 """
