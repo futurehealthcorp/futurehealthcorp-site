@@ -2,6 +2,7 @@ import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { STAGES } from './lib/stages';
+import { IMAGE_NOTES } from './lib/imageNotes';
 
 const products = defineCollection({
   loader: glob({ base: './src/content/products', pattern: '*.md' }),
@@ -13,6 +14,11 @@ const products = defineCollection({
       order: z.number().int(),
       audience: z.string().min(1),
       image: image().optional(),
+      imageAlt: z.string().min(1).optional(),
+      imageNote: z.enum(IMAGE_NOTES).optional(),
+    }).refine((d) => !d.image || (d.imageAlt && d.imageNote), {
+      message: 'image needs imageAlt and imageNote',
+      path: ['image'],
     }),
 });
 

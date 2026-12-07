@@ -32,3 +32,7 @@ def inject(site_dir, html_fragment, page="index.html"):
     """Insert a fragment just before </body> of a page."""
     p = Path(site_dir) / page
     p.write_text(p.read_text(encoding="utf-8").replace("</body>", html_fragment + "</body>"), encoding="utf-8")
+
+
+def pytest_configure(config):
+    config.addinivalue_line("markers", "slow: runs real Astro builds in a temp copy of the project")

@@ -3,33 +3,65 @@ import type { CollectionEntry } from 'astro:content';
 import { Image } from 'astro:assets';
 import StageBadge from './StageBadge.astro';
 import ProductIllustration from './ProductIllustration.astro';
+import { IMAGE_NOTE_LABEL } from '../lib/imageNotes';
 interface Props { product: CollectionEntry<'products'>; headingLevel?: 2 | 3 }
 const { product, headingLevel = 3 } = Astro.props;
 const Heading = `h${headingLevel}` as 'h2' | 'h3';
-const { name, tagline, stage, image } = product.data;
+const { name, tagline, stage, image, imageNote } = product.data;
 ---
 <article class="card">
-  {image
-    ? <Image src={image} alt="" widths={[400, 800]} sizes="(min-width: 1024px) 22rem, 100vw" class="photo" />
-    : <ProductIllustration id={product.id} label={name} decorative />}
-  <Heading class="card-title"><a class="card-link" href={`/products/${product.id}/`}>{name}</a></Heading>
-  <p>{tagline}</p>
-  <StageBadge stage={stage} />
+  {image && imageNote
+    ? (
+      <div class="media">
+        <Image src={image} alt="" widths={[480, 960]} sizes="(min-width: 1024px) 22rem, (min-width: 640px) 45vw, 100vw" />
+        <span class="note">{IMAGE_NOTE_LABEL[imageNote]}</span>
+      </div>
+    )
+    : (
+      <div class="media media--illus">
+        <ProductIllustration id={product.id} label={name} decorative size="panel" />
+      </div>
+    )}
+  <div class="body">
+    <Heading class="card-title"><a class="card-link" href={`/products/${product.id}/`}>{name}</a></Heading>
+    <p>{tagline}</p>
+    <StageBadge stage={stage} />
+  </div>
 </article>
 
 <style>
   .card {
     position: relative;
-    display: flex; flex-direction: column; gap: 0.5rem; padding: 1.25rem;
+    display: flex; flex-direction: column;
     border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface);
     color: var(--ink); transition: border-color 0.2s;
   }
   .card:hover, .card:focus-within { border-color: var(--signal); }
   .card:focus-within { outline: 2px solid var(--accent); outline-offset: 3px; }
-  .card .card-title { margin-top: 0.5rem; font-size: var(--fs-h3); font-weight: 600; letter-spacing: -0.01em; line-height: 1.25; }
+  .media {
+    position: relative; aspect-ratio: 4 / 3; overflow: hidden;
+    border-radius: calc(var(--radius) - 1px) calc(var(--radius) - 1px) 0 0;
+  }
+  .media :global(img) {
+    display: block; width: 100%; height: 100%;
+    object-fit: cover; object-position: 50% 20%;
+    transition: transform 0.4s;
+  }
+  .media--illus {
+    display: grid; place-items: center;
+    background: color-mix(in srgb, var(--signal) 8%, var(--surface));
+  }
+  .media--illus :global(svg) { transition: transform 0.4s; }
+  .card:hover .media :global(img), .card:hover .media--illus :global(svg) { transform: scale(1.02); }
+  .note {
+    position: absolute; left: 0.75rem; bottom: 0.75rem;
+    font-size: 0.6875rem; line-height: 1.4; background: var(--surface); color: var(--ink);
+    padding: 0.2rem 0.5rem; border-radius: 999px;
+  }
+  .body { display: flex; flex-direction: column; gap: 0.5rem; flex: 1; padding: 1.25rem; }
+  .card .card-title { margin: 0; font-size: var(--fs-h3); font-weight: 600; letter-spacing: -0.01em; line-height: 1.25; }
   .card p { margin: 0 0 0.5rem; font-size: 0.9375rem; flex: 1; }
   .card-link { color: inherit; text-decoration: none; }
   .card-link::after { content: ''; position: absolute; inset: 0; border-radius: var(--radius); }
   .card-link:focus-visible { outline: none; }
-  .photo { width: 100%; height: auto; border-radius: 4px; }
 </style>

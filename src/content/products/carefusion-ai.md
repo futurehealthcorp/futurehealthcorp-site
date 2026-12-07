@@ -4,6 +4,9 @@ tagline: An exam-room assistant that captures the conversation and drafts the cl
 stage: in-development
 order: 1
 audience: Clinics and outpatient practices
+image: ../../assets/products/carefusion-device.jpg
+imageAlt: A portrait display on a desk stand in an exam room, showing a speech waveform
+imageNote: design-render
 ---
 
 ## The problem
