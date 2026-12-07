@@ -47,6 +47,8 @@ p { margin: 0.75em 0 0; color: var(--muted); }
 .skip { position: absolute; left: -999px; top: 0; background: var(--surface); padding: 0.5rem 1rem; }
 .skip:focus { left: 1rem; z-index: 10; outline: 2px solid var(--accent); }
 
+main:focus { outline: none; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
