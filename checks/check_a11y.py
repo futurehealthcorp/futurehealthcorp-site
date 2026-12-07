@@ -22,11 +22,11 @@ TOKENS = Path(__file__).resolve().parents[1] / "src" / "styles" / "tokens.css"
 # is used only for lines and graphics, which need 3.
 TEXT_PAIRS = [
     ("ink", "bg", 4.5), ("muted", "bg", 4.5), ("muted", "surface", 4.5),
-    ("accent", "bg", 4.5), ("accent", "surface", 4.5), ("#FFFFFF", "accent", 4.5),
+    ("accent", "bg", 4.5), ("accent", "surface", 4.5), ("surface", "accent", 4.5),
     ("band-ink", "band-bg", 4.5), ("band-bg", "band-accent", 4.5),
     ("signal", "surface", 3.0),
     ("error", "bg", 4.5), ("error", "surface", 4.5),
-    ("#FFFFFF", "accent-hover", 4.5), ("band-bg", "band-accent-hover", 4.5),
+    ("surface", "accent-hover", 4.5), ("band-bg", "band-accent-hover", 4.5),
     ("band-muted", "band-bg", 4.5),
 ]
 
