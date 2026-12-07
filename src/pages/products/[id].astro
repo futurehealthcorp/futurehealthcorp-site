@@ -1,10 +1,10 @@
 ---
 import { render, type CollectionEntry } from 'astro:content';
-import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import Heartline from '../../components/Heartline.astro';
 import StageBadge from '../../components/StageBadge.astro';
 import ProductIllustration from '../../components/ProductIllustration.astro';
+import ProductMedia from '../../components/ProductMedia.astro';
 import ContactBand from '../../components/ContactBand.astro';
 import { getProducts } from '../../lib/content';
 
@@ -17,7 +17,7 @@ export async function getStaticPaths() {
 }
 interface Props { product: CollectionEntry<'products'> }
 const { product } = Astro.props;
-const { name, tagline, stage, audience, image } = product.data;
+const { name, tagline, stage, audience, image, imageAlt, imageNote } = product.data;
 const { Content } = await render(product);
 ---
 <Base title={name} description={tagline}>
@@ -33,9 +33,9 @@ const { Content } = await render(product);
             <div><dt>For</dt><dd>{audience}</dd></div>
           </dl>
         </div>
-        <div class="visual-panel">
-          {image ? <Image src={image} alt={name} widths={[640, 1280]} sizes="(min-width: 1024px) 40rem, 100vw" /> : <ProductIllustration id={product.id} label={name} size="large" />}
-        </div>
+        {image && imageAlt && imageNote
+          ? <ProductMedia image={image} imageAlt={imageAlt} imageNote={imageNote} />
+          : <div class="visual-panel"><ProductIllustration id={product.id} label={name} size="panel" /></div>}
       </div>
       <Heartline variant="divider" />
       <div class="prose"><Content /></div>
@@ -52,6 +52,8 @@ const { Content } = await render(product);
   .facts { display: flex; flex-wrap: wrap; gap: 1rem 3rem; margin: 2rem 0 0; }
   .facts dt { font-size: var(--fs-small); color: var(--muted); }
   .facts dd { margin: 0.25rem 0 0; }
-  .visual-panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 2.5rem; display: grid; place-items: center; min-height: 14rem; }
-  .visual-panel :global(img) { max-width: 100%; height: auto; }
+  .visual-panel {
+    aspect-ratio: 4 / 3; border-radius: var(--radius); display: grid; place-items: center;
+    background: color-mix(in srgb, var(--signal) 8%, var(--surface));
+  }
 </style>

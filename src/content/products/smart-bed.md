@@ -4,6 +4,9 @@ tagline: Continuous posture, movement and sleep sensing for hospitals and senior
 stage: in-development
 order: 2
 audience: Hospitals, clinics and senior-care facilities
+image: ../../assets/products/smart-bed-room.jpg
+imageAlt: A made-up bed beside a window overlooking a city at night
+imageNote: illustrative
 ---
 
 ## The problem
