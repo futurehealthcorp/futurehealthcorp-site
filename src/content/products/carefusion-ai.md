@@ -8,13 +8,13 @@ audience: Clinics and outpatient practices
 
 ## The problem
 
-Clinicians spend a large share of every visit typing. Notes get written late, from memory, and the patient gets less attention than they should.
+Clinicians can spend much of a visit typing. Notes get written late, from memory, and the patient gets less attention than they should.
 
 ## What we're building
 
-CareFusion AI pairs a multi-microphone array, designed for the acoustics of a real exam room, with software that follows the conversation, drafts a structured clinical note and surfaces relevant medical references for the clinician to review.
+CareFusion AI pairs a multi-microphone array, designed for the acoustics of a real exam room, with software that follows the conversation and drafts a structured clinical note for the clinician to review.
 
-The clinician stays in charge: every draft is reviewed and signed off by a person before it enters the record.
+It is designed so that the clinician stays in charge: a draft only becomes part of the record once a person has reviewed and approved it.
 
 ## Where we are
 

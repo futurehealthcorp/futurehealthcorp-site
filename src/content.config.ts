@@ -6,7 +6,7 @@ import { STAGES } from './lib/stages';
 const products = defineCollection({
   loader: glob({ base: './src/content/products', pattern: '*.md' }),
   schema: ({ image }) =>
-    z.object({
+    z.strictObject({
       name: z.string().min(1),
       tagline: z.string().min(1).max(120),
       stage: z.enum(STAGES),
@@ -18,7 +18,7 @@ const products = defineCollection({
 
 const journal = defineCollection({
   loader: glob({ base: './src/content/journal', pattern: '*.md' }),
-  schema: z.object({
+  schema: z.strictObject({
     title: z.string().min(1),
     date: z.coerce.date(),
     summary: z.string().min(1),
