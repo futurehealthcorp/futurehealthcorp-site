@@ -1,24 +1,35 @@
 from check_requests import check, classify_navigation, main, static_problems
+import check_requests
+import pytest
 from conftest import inject
 
-
-def test_clean_site_makes_no_external_requests(site):
-    assert check(site) == []
+FAST = dict(settle_ms=200, viewports=[(1440, 900)])
 
 
-def test_google_fonts_stylesheet_is_caught(site):
-    inject(site, '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter">')
-    assert check(site) == ["/: fonts.googleapis.com"]
+@pytest.fixture
+def one_page(site):
+    import shutil
+    shutil.rmtree(site / "products")
+    return site
+
+
+def test_clean_site_makes_no_external_requests(one_page):
+    assert check(one_page, **FAST) == []
+
+
+def test_google_fonts_stylesheet_is_caught(one_page):
+    inject(one_page, '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter">')
+    assert check(one_page, **FAST) == ["/: fonts.googleapis.com"]
 
 
 def test_external_script_on_a_subpage_is_caught(site):
     inject(site, '<script src="https://www.googletagmanager.com/gtag/js"></script>', page="products/index.html")
-    assert check(site) == ["/products/: www.googletagmanager.com"]
+    assert check(site, **FAST) == ["/products/: www.googletagmanager.com"]
 
 
-def test_allowed_host_is_not_reported(site):
-    inject(site, '<img src="https://api.web3forms.com/pixel.gif" alt="">')
-    assert check(site) == []
+def test_allowed_host_is_not_reported(one_page):
+    inject(one_page, '<img src="https://api.web3forms.com/pixel.gif" alt="">')
+    assert check(one_page, **FAST) == []
 
 
 def test_main_fails_on_missing_dist(tmp_path, capsys):
@@ -47,10 +58,10 @@ def test_preconnect_hint_is_caught_statically(site):
     assert static_problems(site) == ["/: cdn.example.test (static)"]
 
 
-def test_plain_anchor_links_are_not_resources(site):
-    inject(site, '<a href="https://web3forms.com/privacy">Privacy</a>')
-    assert static_problems(site) == []
-    assert check(site) == []
+def test_plain_anchor_links_are_not_resources(one_page):
+    inject(one_page, '<a href="https://web3forms.com/privacy">Privacy</a>')
+    assert static_problems(one_page) == []
+    assert check(one_page, **FAST) == []
 
 
 def test_canonical_and_alternate_links_are_ignored(site):
@@ -80,33 +91,61 @@ def test_external_url_in_css_file_is_reported(site):
     assert static_problems(site) == ["/app.css: fonts.googleapis.com (static)"]
 
 
-def test_data_image_is_fine(site):
-    inject(site, '<img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="">')
+def test_data_image_is_fine(one_page):
+    inject(one_page, '<img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="">')
+    assert static_problems(one_page) == []
+    assert check(one_page, **FAST) == []
+
+
+def test_lazy_image_far_below_the_fold_is_caught(one_page):
+    inject(one_page, '<div style="height:20000px"></div>'
+                     '<img loading="lazy" src="https://cdn.example.test/x.png" alt="">')
+    assert check(one_page, **FAST) == ["/: cdn.example.test"]
+
+
+def test_request_triggered_only_by_scrolling_is_caught(one_page):
+    inject(one_page, '<div style="height:5000px"></div><script>'
+                     'addEventListener("scroll",()=>fetch("https://cdn.example.test/s").catch(()=>{}),{once:true})'
+                     '</script>')
+    assert check(one_page, **FAST) == ["/: cdn.example.test"]
+
+
+def test_late_request_after_a_delay_is_caught(one_page):
+    inject(one_page, '<script>setTimeout(()=>fetch("https://cdn.example.test/late").catch(()=>{}),1000)</script>')
+    assert check(one_page, settle_ms=1500, viewports=[(1440, 900)]) == ["/: cdn.example.test"]
+
+
+def test_mobile_only_media_query_background_is_reported(one_page):
+    inject(one_page, '<style>@media (max-width:600px){h1{background:url(https://cdn.example.test/m.png)}}</style>')
+    assert check(one_page, settle_ms=200, viewports=check_requests.VIEWPORTS) == ["/: cdn.example.test"]
+    assert check(one_page, **FAST) == []
+
+
+def test_rel_me_link_is_not_a_resource(site):
+    inject(site, '<link rel="me" href="https://social.example.test/u">')
     assert static_problems(site) == []
-    assert check(site) == []
 
 
-def test_lazy_image_far_below_the_fold_is_caught(site):
-    inject(site, '<div style="height:20000px"></div>'
-                 '<img loading="lazy" src="https://cdn.example.test/x.png" alt="">')
-    assert check(site) == ["/: cdn.example.test"]
+def test_alternate_stylesheet_is_a_resource(site):
+    inject(site, '<link rel="alternate stylesheet" href="https://cdn.example.test/a.css">')
+    assert static_problems(site) == ["/: cdn.example.test (static)"]
 
 
-def test_request_triggered_only_by_scrolling_is_caught(site):
-    inject(site, '<div style="height:5000px"></div><script>'
-                 'addEventListener("scroll",()=>fetch("https://cdn.example.test/s").catch(()=>{}),{once:true})'
-                 '</script>')
-    assert check(site) == ["/: cdn.example.test"]
+def test_url_in_inline_style_block_is_caught_statically(site):
+    inject(site, '<style>h1{background:url("https://cdn.example.test/h.png")}</style>')
+    assert static_problems(site) == ["/: cdn.example.test (static)"]
 
 
-def test_late_request_after_a_delay_is_caught(site):
-    inject(site, '<script>setTimeout(()=>fetch("https://cdn.example.test/late").catch(()=>{}),1000)</script>')
-    assert check(site) == ["/: cdn.example.test"]
+def test_own_domain_requests_are_not_reported_in_browser_pass(one_page):
+    (one_page / "CNAME").write_text("www.example.test\n")
+    inject(one_page, '<img src="https://example.test/a.png" alt=""><img src="https://www.example.test/b.png" alt="">')
+    assert check(one_page, **FAST) == []
 
 
-def test_mobile_only_media_query_background_is_reported(site):
-    inject(site, '<style>@media (max-width:600px){h1{background:url(https://cdn.example.test/m.png)}}</style>')
-    assert check(site) == ["/: cdn.example.test"]
+def test_failed_navigation_is_reported(one_page, monkeypatch):
+    real = check_requests.content_pages
+    monkeypatch.setattr(check_requests, "content_pages", lambda r: real(r) + [r / "ghost" / "index.html"])
+    assert check(one_page, **FAST) == ["/ghost/: navigation failed (404)"]
 
 
 def test_classify_navigation():
