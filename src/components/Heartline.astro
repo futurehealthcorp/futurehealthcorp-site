@@ -16,10 +16,9 @@ const p = paths[variant];
   .heartline { width: 100%; overflow: visible; }
   .heartline path { fill: none; stroke: var(--signal); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
   .heartline--hero { height: clamp(56px, 9vw, 90px); }
-  .heartline--hero path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 2.6s ease-out 0.2s forwards; }
+  .heartline--hero { animation: draw 2.6s ease-out 0.2s backwards; }
   .heartline--divider { height: 24px; }
   .heartline--band { height: 24px; }
   .heartline--band path { stroke: var(--band-accent); opacity: 0.6; stroke-width: 1.4; }
-  @keyframes draw { to { stroke-dashoffset: 0; } }
-  @media (prefers-reduced-motion: reduce) { .heartline--hero path { stroke-dashoffset: 0; } }
+  @keyframes draw { from { clip-path: inset(-10px 100% -10px 0); } to { clip-path: inset(-10px 0 -10px 0); } }
 </style>
