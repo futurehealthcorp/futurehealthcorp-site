@@ -49,7 +49,8 @@ const Content = post ? (await render(post)).Content : null;
 <style>
   .eyebrow a { color: inherit; text-decoration: none; }
   .posts { list-style: none; padding: 0; margin: 2rem 0 0; }
-  .posts li { display: grid; grid-template-columns: 9rem 1fr; gap: 1rem; padding: 1rem 0; border-top: 1px solid var(--line); }
+  .posts li { display: grid; grid-template-columns: 1fr; gap: 1rem; padding: 1rem 0; border-top: 1px solid var(--line); }
+  @media (min-width: 600px) { .posts li { grid-template-columns: 9rem 1fr; } }
   .posts time { color: var(--muted); font-size: var(--fs-small); }
   .posts p { margin-top: 0.25rem; }
 </style>
