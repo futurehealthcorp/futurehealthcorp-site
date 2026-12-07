@@ -3,3 +3,4 @@ dist/
 .astro/
 checks/out/
 __pycache__/
+.DS_Store
