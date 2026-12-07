@@ -36,11 +36,13 @@ RULES = [
     ("star rating", re.compile(
         "[\u2605\u2606\u2b50\U0001f31f\u2730\u272a\u2b51]"
         rf"|\b[1-5](?:\.\d)?{SEP}?stars?\b"
-        r"|\b[1-5]/5\b")),
+        r"|\b[1-5](?:\.\d)?\s?/\s?5\b(?![\d/])\s*(?:stars?|rating|rated)\b"
+        r"|\brated\s+[1-5](?:\.\d)?\s?/\s?5\b(?![\d/])", re.I)),
     ("old address", re.compile(r"Tech\s+Hub\s+Circle", re.I)),
     ("phone number", re.compile(
         r"(?:\+\d{1,3}[\s.-]?)?\(?\b\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}\b"
-        r"|\+\d[\d\s().\-]{7,}\d")),
+        r"|\+\d[\d\s().\-]{7,}\d"
+        r"|\btel:\S", re.I)),  # any tel: link, whatever the number format
 ]
 
 
