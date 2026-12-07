@@ -1,0 +1,47 @@
+---
+import { getPublishedPosts } from '../lib/content';
+const posts = await getPublishedPosts();
+const links = [
+  { href: '/products/', label: 'Products' },
+  { href: '/approach/', label: 'Approach' },
+  ...(posts.length ? [{ href: '/journal/', label: 'Journal' }] : []),
+];
+const path = Astro.url.pathname;
+const isCurrent = (href: string) => path.startsWith(href);
+---
+<header class="site-header">
+  <div class="container bar">
+    <a class="brand" href="/">FUTURE HEALTH</a>
+    <nav class="nav-desktop" aria-label="Main">
+      {links.map((l) => <a href={l.href} aria-current={isCurrent(l.href) ? 'page' : undefined}>{l.label}</a>)}
+      <a class="btn" href="/contact/">Contact</a>
+    </nav>
+    <details class="nav-mobile">
+      <summary aria-label="Menu">Menu</summary>
+      <nav aria-label="Main mobile">
+        {links.map((l) => <a href={l.href}>{l.label}</a>)}
+        <a href="/contact/">Contact</a>
+      </nav>
+    </details>
+  </div>
+</header>
+
+<style>
+  .site-header { background: var(--bg); border-bottom: 1px solid var(--line); }
+  .bar { display: flex; align-items: center; justify-content: space-between; height: 4rem; }
+  .brand { font-weight: 600; letter-spacing: 0.06em; color: var(--ink); text-decoration: none; font-size: 0.9375rem; }
+  .nav-desktop { display: none; gap: 1.75rem; align-items: center; font-size: 0.9375rem; }
+  .nav-desktop a:not(.btn) { color: var(--muted); text-decoration: none; }
+  .nav-desktop a[aria-current='page'] { color: var(--ink); }
+  .nav-desktop .btn { padding: 0.5rem 0.9rem; }
+  .nav-mobile { position: relative; }
+  .nav-mobile summary { list-style: none; cursor: pointer; font-size: 0.9375rem; color: var(--ink); padding: 0.5rem 0; }
+  .nav-mobile summary::-webkit-details-marker { display: none; }
+  .nav-mobile nav {
+    position: absolute; right: 0; top: 2.5rem; z-index: 5; min-width: 12rem;
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    display: flex; flex-direction: column; padding: 0.5rem 0;
+  }
+  .nav-mobile nav a { padding: 0.6rem 1rem; color: var(--ink); text-decoration: none; }
+  @media (min-width: 768px) { .nav-desktop { display: flex; } .nav-mobile { display: none; } }
+</style>
