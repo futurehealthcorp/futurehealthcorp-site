@@ -3,7 +3,8 @@
 
     python3 checks/check_wording.py dist
 
-Scans every HTML file, including redirect stubs. Reports the page and the
+Scans every HTML file, including redirect stubs: visible text plus alt/title/
+aria-label/content attributes, tel: links and JSON-LD blocks. Reports the page and the
 rule name only, never the matched text (the phone rule must not echo numbers).
 """
 import re
@@ -11,22 +12,43 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import html_files, url_path, visible_text  # noqa: E402
+from common import attribute_text, html_files, url_path, visible_text  # noqa: E402
+
+# Separator allowed between words: whitespace, hyphen, soft hyphen,
+# zero-width space, and the Unicode dashes U+2010-U+2015.
+SEP = r"[\s\-\u00ad\u200b\u2010-\u2015]"
 
 RULES = [
-    ("clinical-grade claim", re.compile(r"clinical[\s-]*grade", re.I)),
-    ("FDA claim", re.compile(r"\bFDA[\s-]*(?:approved|cleared|certified)\b", re.I)),
-    ("ranking claim", re.compile(r"(?<![\w&])#\s?1\b")),
-    ("star rating", re.compile("[★☆⭐]")),
+    ("clinical-grade claim", re.compile(
+        rf"(?:clinical|medical|hospital){SEP}*grade"
+        rf"|clinically{SEP}+(?:proven|validated|tested)", re.I)),
+    ("FDA claim", re.compile(
+        rf"\bFDA{SEP}*(?:approv|clear|certif|regist|list|authori[sz])\w*"
+        r"|\b(?:approved|cleared|certified|registered|authori[sz]ed)\s+by\s+(?:the\s+)?FDA\b"
+        r"|\bFDA\s+510\(k\)", re.I)),
+    ("compliance claim", re.compile(
+        rf"\bHIPAA{SEP}*(?:compliant|certified)\b"
+        rf"|\b(?-i:CE){SEP}*(?:certified|marked)\b"
+        rf"|\bISO{SEP}*\d{{4,5}}{SEP}*certified\b", re.I)),
+    ("ranking claim", re.compile(
+        r"(?<![\w&])#\s?1(?![\d.,]?\d)\b"
+        r"|\b(?:no\.|number)\s?(?:1|one)\b", re.I)),
+    ("star rating", re.compile(
+        "[\u2605\u2606\u2b50\U0001f31f\u2730\u272a\u2b51]"
+        rf"|\b[1-5](?:\.\d)?{SEP}?stars?\b"
+        r"|\b[1-5]/5\b")),
     ("old address", re.compile(r"Tech\s+Hub\s+Circle", re.I)),
-    ("phone number", re.compile(r"(?:\+\d{1,3}[\s.-]?)?\(?\b\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}\b")),
+    ("phone number", re.compile(
+        r"(?:\+\d{1,3}[\s.-]?)?\(?\b\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}\b"
+        r"|\+\d[\d\s().\-]{7,}\d")),
 ]
 
 
 def scan(root):
     found = []
     for f in html_files(root):
-        text = visible_text(f.read_text(encoding="utf-8"))
+        raw = f.read_text(encoding="utf-8")
+        text = visible_text(raw) + " " + attribute_text(raw)
         for name, rx in RULES:
             if rx.search(text):
                 found.append((url_path(root, f), name))
@@ -34,7 +56,13 @@ def scan(root):
 
 
 def main(argv):
+    if not argv:
+        print("usage: check_wording.py <dist-dir>", file=sys.stderr)
+        return 2
     root = Path(argv[0])
+    if not root.is_dir() or not html_files(root):
+        print(f"FAIL no HTML files found in {root}")
+        return 1
     found = scan(root)
     for page, rule in found:
         print(f"FAIL {page}: {rule}")
