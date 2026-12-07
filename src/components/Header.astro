@@ -45,5 +45,6 @@ const current = (href: string) => (path === href ? 'page' : path.startsWith(href
     display: flex; flex-direction: column; padding: 0.5rem 0;
   }
   .nav-mobile nav a { padding: 0.6rem 1rem; color: var(--ink); text-decoration: none; }
+  .nav-mobile nav a[aria-current] { font-weight: 600; }
   @media (min-width: 768px) { .nav-desktop { display: flex; } .nav-mobile { display: none; } }
 </style>
