@@ -1,0 +1,24 @@
+:root {
+  --bg: #F7FAFA;
+  --surface: #FFFFFF;
+  --ink: #10302F;
+  --muted: #4A6463;
+  --signal: #0FA3A3;      /* lines and graphics only: too light for text */
+  --accent: #0B7F80;      /* text, links, buttons */
+  --line: #D5E3E2;
+  --band-bg: #10302F;
+  --band-ink: #E6F1F0;
+  --band-accent: #5FD0CF;
+
+  --font: 'Inter Variable', -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  --fs-hero: clamp(2.5rem, 6vw + 1rem, 4.25rem);
+  --fs-h2: clamp(1.6rem, 2vw + 1rem, 2.25rem);
+  --fs-h3: 1.125rem;
+  --fs-body: 1rem;
+  --fs-small: 0.8125rem;
+
+  --space-section: clamp(3.5rem, 8vw, 6.5rem);
+  --gutter: clamp(1.25rem, 4vw, 2.5rem);
+  --max: 72rem;
+  --radius: 6px;
+}

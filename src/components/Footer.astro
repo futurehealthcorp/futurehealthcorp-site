@@ -1,0 +1,16 @@
+---
+import { SITE } from '../lib/site';
+const year = new Date().getFullYear();
+---
+<footer class="site-footer">
+  <div class="container row">
+    <span>&copy; {year} {SITE.name} &middot; <a href="/privacy/">Privacy</a></span>
+    <span>{SITE.disclaimer}</span>
+  </div>
+</footer>
+
+<style>
+  .site-footer { background: var(--band-bg); color: var(--band-ink); font-size: var(--fs-small); }
+  .row { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; justify-content: space-between; padding-top: 1.25rem; padding-bottom: 1.5rem; border-top: 1px solid rgba(230, 241, 240, 0.15); opacity: 0.75; }
+  a { color: var(--band-ink); }
+</style>
