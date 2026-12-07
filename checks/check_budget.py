@@ -2,25 +2,43 @@
 """Fail if the built site exceeds its size budget (uncompressed bytes).
 
     python3 checks/check_budget.py dist
+
+Page weight (HTML, CSS, JS, images, fonts) has one budget. Background video under
+/media/ has its own: it is fetched only after the page has rendered, and only when the
+visitor has not asked for reduced motion, so it does not hold up the first paint.
 """
 import sys
 from pathlib import Path
 
 TOTAL_LIMIT = 2_000_000
 FILE_LIMIT = 400_000
+MEDIA_TOTAL_LIMIT = 3_000_000
+MEDIA_FILE_LIMIT = 2_000_000
+VIDEO_SUFFIXES = {".mp4", ".webm"}
 
 
-def check(root, total_limit=TOTAL_LIMIT, file_limit=FILE_LIMIT):
+def is_media(rel):
+    return rel.parts[:1] == ("media",) and rel.suffix.lower() in VIDEO_SUFFIXES
+
+
+def check(root, total_limit=TOTAL_LIMIT, file_limit=FILE_LIMIT,
+          media_total_limit=MEDIA_TOTAL_LIMIT, media_file_limit=MEDIA_FILE_LIMIT):
     root = Path(root)
-    files = [p for p in root.rglob("*") if p.is_file()]
+    files = sorted(p for p in root.rglob("*") if p.is_file())
     out = []
-    total = sum(p.stat().st_size for p in files)
+    page = [p for p in files if not is_media(p.relative_to(root))]
+    media = [p for p in files if is_media(p.relative_to(root))]
+    total = sum(p.stat().st_size for p in page)
     if total > total_limit:
         out.append(f"total {total} bytes > {total_limit}")
-    for p in sorted(files):
+    media_total = sum(p.stat().st_size for p in media)
+    if media_total > media_total_limit:
+        out.append(f"media total {media_total} bytes > {media_total_limit}")
+    for p in files:
         size = p.stat().st_size
-        if size > file_limit:
-            out.append(f"file /{p.relative_to(root).as_posix()}: {size} bytes > {file_limit}")
+        limit = media_file_limit if p in media else file_limit
+        if size > limit:
+            out.append(f"file /{p.relative_to(root).as_posix()}: {size} bytes > {limit}")
     return out
 
 
@@ -38,8 +56,10 @@ def main(argv):
         print(f"FAIL {x}")
     if problems:
         return 1
-    total = sum(p.stat().st_size for p in files)
-    print(f"OK budget: {total / 1e6:.2f} MB of {TOTAL_LIMIT / 1e6:.1f} MB")
+    media = sum(p.stat().st_size for p in files if is_media(p.relative_to(root)))
+    total = sum(p.stat().st_size for p in files) - media
+    print(f"OK budget: {total / 1e6:.2f} MB of {TOTAL_LIMIT / 1e6:.1f} MB; "
+          f"video {media / 1e6:.2f} MB of {MEDIA_TOTAL_LIMIT / 1e6:.1f} MB")
     return 0
 
 
