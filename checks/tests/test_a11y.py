@@ -4,7 +4,7 @@ from pathlib import Path
 from check_a11y import main, motion_problems, static_problems
 from conftest import inject
 
-HERO_VIDEO = Path(__file__).resolve().parents[2] / "public" / "media" / "hero.mp4"
+HERO_VIDEO = Path(__file__).resolve().parents[2] / "public" / "media" / "hero-1214.mp4"
 
 
 def test_clean_site_has_no_static_problems(site):

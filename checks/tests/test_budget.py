@@ -40,3 +40,46 @@ def test_production_limits_are_not_loosened():
     import inspect
     p = inspect.signature(check).parameters
     assert p["total_limit"].default == 2_000_000 and p["file_limit"].default == 400_000
+    assert p["media_total_limit"].default == 3_000_000 and p["media_file_limit"].default == 2_000_000
+
+
+def _mk(site, rel, n):
+    f = site / rel
+    f.parent.mkdir(parents=True, exist_ok=True)
+    f.write_bytes(b"x" * n)
+
+
+def test_video_under_media_has_its_own_budget(site):
+    _mk(site, "media/hero.mp4", 30_000)
+    assert check(site, total_limit=10_000, file_limit=5_000,
+                 media_total_limit=50_000, media_file_limit=40_000) == []
+
+
+def test_video_outside_media_counts_as_page_weight(site):
+    _mk(site, "assets/hero.mp4", 30_000)
+    problems = check(site, total_limit=10_000, file_limit=5_000,
+                     media_total_limit=50_000, media_file_limit=40_000)
+    assert "file /assets/hero.mp4: 30000 bytes > 5000" in problems
+    assert any(x.startswith("total ") for x in problems)
+
+
+def test_non_video_under_media_counts_as_page_weight(site):
+    _mk(site, "media/poster.jpg", 30_000)
+    problems = check(site, total_limit=10_000, file_limit=5_000,
+                     media_total_limit=50_000, media_file_limit=40_000)
+    assert "file /media/poster.jpg: 30000 bytes > 5000" in problems
+
+
+def test_single_video_over_media_file_limit_fails(site):
+    _mk(site, "media/hero.mp4", 45_000)
+    assert check(site, total_limit=10_000, file_limit=5_000,
+                 media_total_limit=100_000, media_file_limit=40_000) == [
+        "file /media/hero.mp4: 45000 bytes > 40000"]
+
+
+def test_videos_over_media_total_fail(site):
+    _mk(site, "media/a.mp4", 30_000)
+    _mk(site, "media/b.mp4", 30_000)
+    assert check(site, total_limit=10_000, file_limit=5_000,
+                 media_total_limit=50_000, media_file_limit=40_000) == [
+        "media total 60000 bytes > 50000"]

@@ -7,7 +7,10 @@ import Heartline from './Heartline.astro';
   <div class="hero-media" aria-hidden="true">
     <Image src={poster} alt="" widths={[800, 1214]} sizes="(max-aspect-ratio: 4/3) 1214px, 100vw" loading="eager" fetchpriority="high" class="hero-poster" />
     <video class="hero-video" muted loop playsinline preload="none" data-hero-video>
-      <source src="/media/hero.mp4" type="video/mp4" />
+      <!-- Native 1214x690 for small screens; a 1920 lanczos-upscaled, lightly sharpened
+           copy for wide ones, so the browser does not stretch the small file 1.5-2x. -->
+      <source src="/media/hero-1920.mp4" type="video/mp4" media="(min-width: 1024px)" />
+      <source src="/media/hero-1214.mp4" type="video/mp4" />
     </video>
   </div>
   <div class="hero-scrim" aria-hidden="true"></div>

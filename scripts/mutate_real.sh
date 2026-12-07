@@ -90,6 +90,11 @@ fresh; dd if=/dev/zero of="$tmp/d/big.bin" bs=1000 count=2100 2>/dev/null
 test -s "$tmp/d/big.bin" || { echo "MUTATION NOT APPLIED budget: 2.1 MB extra file"; exit 2; }
 expect_fail "budget: 2.1 MB extra file" "total " python3 checks/check_budget.py "$tmp/d"
 
+# Video has its own budget; a bloated re-encode must still be caught.
+fresh; test -s "$tmp/d/media/hero-1920.mp4" || { echo "MUTATION NOT APPLIED budget: 2.1 MB hero video"; exit 2; }
+dd if=/dev/zero of="$tmp/d/media/hero-1920.mp4" bs=1000 count=2100 2>/dev/null
+expect_fail "budget: 2.1 MB hero video" "file /media/hero-1920.mp4" python3 checks/check_budget.py "$tmp/d"
+
 # Sanity: the unmutated copy must pass every check, otherwise "KILLED" means nothing.
 fresh
 # check_requests is skipped: run_checks.sh already ran it on this identical dist, and it is slow (browser).
