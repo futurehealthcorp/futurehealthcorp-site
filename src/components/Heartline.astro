@@ -1,12 +1,12 @@
 ---
-interface Props { variant?: 'hero' | 'divider' | 'band' }
+interface Props { variant?: 'hero' | 'on-dark' | 'divider' | 'band' }
 const { variant = 'divider' } = Astro.props;
 const paths = {
   hero: { viewBox: '0 0 900 90', d: 'M0 50 H330 L350 50 L366 14 L384 82 L402 30 L416 50 H600 L614 50 L624 38 L634 50 H900' },
   divider: { viewBox: '0 0 900 30', d: 'M0 16 H420 L430 16 L438 6 L446 26 L454 10 L460 16 H900' },
   band: { viewBox: '0 0 900 30', d: 'M0 16 H420 L430 16 L438 4 L446 28 L454 10 L460 16 H900' },
 };
-const p = paths[variant];
+const p = paths[variant === 'on-dark' ? 'hero' : variant];
 ---
 <svg class:list={['heartline', `heartline--${variant}`]} viewBox={p.viewBox} preserveAspectRatio="none" aria-hidden="true" focusable="false">
   <path d={p.d} pathLength="1" />
@@ -15,7 +15,8 @@ const p = paths[variant];
 <style>
   .heartline { width: 100%; overflow: visible; }
   .heartline path { fill: none; stroke: var(--signal); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-  .heartline--hero { height: clamp(56px, 9vw, 90px); animation: draw 2.6s ease-out 0.2s backwards; }
+  .heartline--hero, .heartline--on-dark { height: clamp(56px, 9vw, 90px); animation: draw 2.6s ease-out 0.2s backwards; }
+  .heartline--on-dark path { stroke: var(--band-accent); }
   .heartline--divider { height: 24px; margin-block: 1.75rem; }
   .heartline--band { height: 24px; }
   .heartline--band path { stroke: var(--band-accent); opacity: 0.6; stroke-width: 1.4; }
