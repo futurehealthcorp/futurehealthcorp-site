@@ -1,0 +1,55 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Heartline from '../../components/Heartline.astro';
+import { getPublishedPosts } from '../../lib/content';
+
+type Post = CollectionEntry<'journal'>;
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  if (posts.length === 0) return [];   // no journal pages at all
+  return [
+    { params: { path: undefined }, props: { posts, post: undefined } },
+    ...posts.map((post) => ({ params: { path: post.id }, props: { posts, post } })),
+  ];
+}
+interface Props { posts: Post[]; post?: Post }
+const { posts, post } = Astro.props;
+const fmt = new Intl.DateTimeFormat('en', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const iso = (d: Date) => d.toISOString().slice(0, 10);
+const Content = post ? (await render(post)).Content : null;
+---
+{post && Content ? (
+  <Base title={post.data.title} description={post.data.summary} type="article">
+    <article class="section">
+      <div class="container prose">
+        <p class="eyebrow"><a href="/journal/">Journal</a> &middot; <time datetime={iso(post.data.date)}>{fmt.format(post.data.date)}</time></p>
+        <h1 class="page-title">{post.data.title}</h1>
+        <Heartline variant="divider" />
+        <Content />
+      </div>
+    </article>
+  </Base>
+) : (
+  <Base title="Journal" description="Notes on connected care from Future Health.">
+    <section class="section">
+      <div class="container">
+        <p class="eyebrow">Journal</p>
+        <h1 class="page-title">Notes on connected care.</h1>
+        <ul class="posts">
+          {posts.map((p) => (
+            <li><time datetime={iso(p.data.date)}>{fmt.format(p.data.date)}</time><div><a href={`/journal/${p.id}/`}>{p.data.title}</a><p>{p.data.summary}</p></div></li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  </Base>
+)}
+
+<style>
+  .eyebrow a { color: inherit; text-decoration: none; }
+  .posts { list-style: none; padding: 0; margin: 2rem 0 0; }
+  .posts li { display: grid; grid-template-columns: 9rem 1fr; gap: 1rem; padding: 1rem 0; border-top: 1px solid var(--line); }
+  .posts time { color: var(--muted); font-size: var(--fs-small); }
+  .posts p { margin-top: 0.25rem; }
+</style>

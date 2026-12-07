@@ -1,0 +1,35 @@
+---
+import Base from '../layouts/Base.astro';
+import Heartline from '../components/Heartline.astro';
+import ContactBand from '../components/ContactBand.astro';
+const principles = [
+  { title: 'Signal first', text: 'Every product starts with the sensor and the environment it has to work in: an exam room, a ward, a mountain trail. We would rather capture fewer signals well than many signals badly, because no model can recover information the hardware never measured.' },
+  { title: 'Validated, not assumed', text: 'We treat accuracy as something to be measured, not claimed. We compare our readings against reference devices, record where they fall short, and describe each product by the stage it has actually reached.' },
+  { title: 'Privacy by default', text: 'Health data is personal. We collect it for a stated purpose, keep only what that purpose needs, and design access so that the people the data describes stay in control of it.' },
+  { title: 'People stay in charge', text: 'Our software drafts, flags and summarises. Clinicians and users decide. Nothing we build is meant to replace professional judgement or to diagnose or treat a condition on its own.' },
+];
+---
+<Base title="Approach" description="The principles behind how Future Health builds connected-care products.">
+  <section class="section">
+    <div class="container">
+      <p class="eyebrow">Approach</p>
+      <h1 class="page-title">How we work.</h1>
+      <p class="lede">Connected care only helps if people can trust it. These are the principles we hold ourselves to.</p>
+      <Heartline variant="divider" />
+      <ol class="list">
+        {principles.map((x, i) => (
+          <li><span class="num">{String(i + 1).padStart(2, '0')}</span><div><h2>{x.title}</h2><p>{x.text}</p></div></li>
+        ))}
+      </ol>
+    </div>
+  </section>
+  <ContactBand slot="before-footer" />
+</Base>
+
+<style>
+  .list { list-style: none; padding: 0; margin: 1.5rem 0 0; }
+  .list li { display: grid; grid-template-columns: 3rem 1fr; gap: 1rem; padding: 1.75rem 0; border-top: 1px solid var(--line); }
+  .list h2 { font-size: 1.375rem; }
+  .list p { max-width: 40rem; }
+  .num { font-variant-numeric: tabular-nums; color: var(--accent); font-size: var(--fs-small); padding-top: 0.35rem; }
+</style>

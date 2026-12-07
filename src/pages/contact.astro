@@ -1,0 +1,28 @@
+---
+import Base from '../layouts/Base.astro';
+import Heartline from '../components/Heartline.astro';
+import ContactForm from '../components/ContactForm.astro';
+import { SITE } from '../lib/site';
+---
+<Base title="Contact" description="Get in touch with Future Health.">
+  <section class="section">
+    <div class="container grid">
+      <div>
+        <p class="eyebrow">Contact</p>
+        <h1 class="page-title">Let's talk.</h1>
+        <p class="lede">Questions about our products, early evaluation or partnership: write to us and a member of the team will reply.</p>
+        <Heartline variant="divider" />
+        <p class="label">Email</p>
+        <p class="mail"><a href={`mailto:${SITE.email}`}>{SITE.email}</a></p>
+      </div>
+      <ContactForm />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .grid { display: grid; gap: 3rem; }
+  @media (min-width: 1024px) { .grid { grid-template-columns: 1fr 1fr; align-items: start; } }
+  .label { font-size: var(--fs-small); margin-top: 1.5rem; }
+  .mail { margin-top: 0.25rem; font-size: 1.0625rem; word-break: break-all; }
+</style>
