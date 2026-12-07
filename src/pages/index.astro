@@ -5,4 +5,4 @@ import ProductCard from '../components/ProductCard.astro';
 import { getProducts } from '../lib/content';
 const products = await getProducts();
 ---
-<Base><div class="container section"><Heartline variant="hero" /><div class="grid-3">{products.map((p) => <ProductCard product={p} />)}</div></div></Base>
+<Base><section class="section"><div class="container"><Heartline variant="hero" /><div class="grid-3">{products.map((p) => <ProductCard product={p} />)}</div></div></section></Base>
