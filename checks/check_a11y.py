@@ -33,7 +33,7 @@ TEXT_PAIRS = [
 
 _IMG = re.compile(r"<img\b[^>]*>", re.I)
 _SVG_IMG = re.compile(r"<svg\b[^>]*\brole=[\"']img[\"'][^>]*>", re.I)
-_ALT = re.compile(r"(?<![\w-])alt(?=[\s=>/])", re.I)
+_ALT = re.compile(r"(?<=\s)alt(?=[\s=>/])", re.I)
 _LABEL = re.compile(r"""(?<![\w-])aria-label\s*=\s*(?:"[^"]+"|'[^']+')""", re.I)
 _HTML = re.compile(r"<html\b[^>]*>", re.I)
 
