@@ -53,3 +53,44 @@ def test_main_reports_failure(site, capsys):
     inject(site, '<img src="/a.svg">')
     assert main([str(site)]) == 1
     assert "FAIL /: <img> without alt" in capsys.readouterr().out
+
+
+def test_animation_on_pseudo_element_is_caught(site):
+    inject(site, '<style>@keyframes s{to{opacity:.5}} .p::after{content:"";animation:s 2s infinite}</style><div class="p">x</div>')
+    problems = motion_problems(site)
+    assert problems and any("::after" in p for p in problems)
+
+
+_TRANSITION = ('<style>.t{opacity:1;transition:opacity 2s linear} .t.on{opacity:.2}'
+               '%s</style><div class="t">x</div>'
+               '<script>requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelector(".t").classList.add("on")))</script>')
+
+
+def test_running_transition_under_reduced_motion_is_caught(site):
+    inject(site, _TRANSITION % "")
+    assert motion_problems(site)
+
+
+def test_transition_disabled_under_reduced_motion_passes(site):
+    inject(site, _TRANSITION % "@media (prefers-reduced-motion: reduce){*{transition:none!important}}")
+    assert motion_problems(site) == []
+
+
+def test_img_without_alt_inside_script_string_is_ignored(site):
+    inject(site, '<script>var s = \'<img src="/a.svg">\';</script>')
+    assert static_problems(site) == []
+
+
+def test_data_alt_does_not_count_as_alt(site):
+    inject(site, '<img data-alt="x" src="/a.svg">')
+    assert static_problems(site) == ["/: <img> without alt"]
+
+
+def test_empty_alt_is_valid(site):
+    inject(site, '<img alt="" src="/a.svg">')
+    assert static_problems(site) == []
+
+
+def test_svg_with_empty_aria_label_is_caught(site):
+    inject(site, '<svg role="img" aria-label="" viewBox="0 0 1 1"></svg>')
+    assert static_problems(site) == ["/: <svg role=img> without aria-label"]

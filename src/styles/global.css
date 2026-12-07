@@ -33,12 +33,12 @@ main > .section:first-child { border-top: 0; }
 
 .btn {
   display: inline-block; padding: 0.7rem 1.15rem; border-radius: 4px;
-  background: var(--accent); color: #fff; text-decoration: none; font-weight: 500;
+  background: var(--accent); color: var(--surface); text-decoration: none; font-weight: 500;
   font-size: 0.9375rem; border: 0; cursor: pointer; font-family: inherit;
 }
 .btn:hover { background: var(--accent-hover); }
 .btn--on-dark { background: var(--band-accent); color: var(--band-bg); }
-.btn--on-dark:hover { background: #8FE0DF; }
+.btn--on-dark:hover { background: var(--band-accent-hover); }
 .btn--on-dark:focus-visible { outline-color: var(--band-ink); }
 .btn:disabled { opacity: 0.6; cursor: default; }
 .link-arrow { text-decoration: none; font-weight: 500; }

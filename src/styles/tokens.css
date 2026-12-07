@@ -10,6 +10,9 @@
   --band-bg: #10302F;
   --band-ink: #E6F1F0;
   --band-accent: #5FD0CF;
+  --band-accent-hover: #8FE0DF;
+  --band-muted: #B7C7C6;   /* rgba(230,241,240,.78) over --band-bg, as a solid */
+  --error: #9B2C2C;
 
   --font: 'Inter Variable', -apple-system, 'Helvetica Neue', Arial, sans-serif;
   --fs-hero: clamp(2.5rem, 6vw + 1rem, 4.25rem);

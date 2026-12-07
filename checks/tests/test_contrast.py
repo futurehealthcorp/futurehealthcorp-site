@@ -26,3 +26,10 @@ def test_real_tokens_pass():
     tokens = Path(__file__).resolve().parents[2] / "src" / "styles" / "tokens.css"
     from check_a11y import TEXT_PAIRS
     assert token_pairs_failing(tokens, TEXT_PAIRS) == []
+
+
+def test_unknown_token_is_reported(tmp_path):
+    css = tmp_path / "t.css"
+    css.write_text(":root { --ink: #777777; }")
+    assert token_pairs_failing(css, [("ink", "nope", 4.5), ("gone", "ink", 4.5)]) == [
+        "ink on nope: unknown token", "gone on ink: unknown token"]

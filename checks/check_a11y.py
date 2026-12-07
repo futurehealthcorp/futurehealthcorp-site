@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Accessibility checks: text contrast of design tokens, alt text, lang, reduced motion.
 
+Reduced motion is checked with document.getAnimations() (CSS animations and
+transitions). SMIL animation is out of scope.
+
     python3 checks/check_a11y.py dist
 """
 import re
@@ -10,7 +13,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import content_pages, html_files, url_path  # noqa: E402
+from common import _DROP, content_pages, html_files, url_path  # noqa: E402
 from contrast import token_pairs_failing  # noqa: E402
 from serve import serve  # noqa: E402
 
@@ -22,10 +25,15 @@ TEXT_PAIRS = [
     ("accent", "bg", 4.5), ("accent", "surface", 4.5), ("#FFFFFF", "accent", 4.5),
     ("band-ink", "band-bg", 4.5), ("band-bg", "band-accent", 4.5),
     ("signal", "surface", 3.0),
+    ("error", "bg", 4.5), ("error", "surface", 4.5),
+    ("#FFFFFF", "accent-hover", 4.5), ("band-bg", "band-accent-hover", 4.5),
+    ("band-muted", "band-bg", 4.5),
 ]
 
 _IMG = re.compile(r"<img\b[^>]*>", re.I)
 _SVG_IMG = re.compile(r"<svg\b[^>]*\brole=[\"']img[\"'][^>]*>", re.I)
+_ALT = re.compile(r"(?<![\w-])alt\s*=", re.I)
+_LABEL = re.compile(r"""(?<![\w-])aria-label\s*=\s*(?:"[^"]+"|'[^']+')""", re.I)
 _HTML = re.compile(r"<html\b[^>]*>", re.I)
 
 
@@ -33,20 +41,27 @@ def static_problems(root):
     root = Path(root)
     out = []
     for f in content_pages(root):
-        page, text = url_path(root, f), f.read_text(encoding="utf-8")
-        if any(not re.search(r"\balt\s*=", tag, re.I) for tag in _IMG.findall(text)):
+        page = url_path(root, f)
+        raw = f.read_text(encoding="utf-8")
+        text = _DROP.sub(" ", raw)
+        if any(not _ALT.search(tag) for tag in _IMG.findall(text)):
             out.append(f"{page}: <img> without alt")
-        if any("aria-label" not in tag for tag in _SVG_IMG.findall(text)):
+        if any(not _LABEL.search(tag) for tag in _SVG_IMG.findall(text)):
             out.append(f"{page}: <svg role=img> without aria-label")
-        m = _HTML.search(text)
+        m = _HTML.search(raw)
         if not m or "lang=" not in m.group(0):
             out.append(f"{page}: <html> without lang")
     return out
 
 
-_RUNNING = """() => [...document.querySelectorAll('*')]
-  .filter(el => getComputedStyle(el).animationName !== 'none')
-  .map(el => el.tagName.toLowerCase() + (el.className && typeof el.className === 'string' ? '.' + el.className.split(' ')[0] : ''))"""
+_RUNNING = """() => document.getAnimations()
+  .filter(a => a.playState === 'running')
+  .map(a => {
+    const t = a.effect && a.effect.target;
+    if (!t) return '(detached)';
+    const cls = typeof t.className === 'string' && t.className.trim() ? '.' + t.className.trim().split(/\\s+/)[0] : '';
+    return t.tagName.toLowerCase() + cls + (a.effect.pseudoElement || '');
+  })"""
 
 
 def motion_problems(root):
@@ -58,6 +73,7 @@ def motion_problems(root):
         for f in content_pages(root):
             path = url_path(root, f)
             page.goto(base + path, wait_until="load")
+            page.wait_for_timeout(300)  # let load-time scripts start their transitions
             for el in page.evaluate(_RUNNING):
                 out.append(f"{path}: animation still running under reduced motion on {el}")
         browser.close()
