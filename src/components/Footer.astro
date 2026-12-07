@@ -1,9 +1,16 @@
 ---
+import { Image } from 'astro:assets';
+import markRev from '../assets/brand/mark-reversed.png';
+import wordRev from '../assets/brand/wordmark-reversed.png';
 import { SITE } from '../lib/site';
 const year = new Date().getFullYear();
 ---
 <footer class="site-footer">
   <div class="container">
+    <div class="foot-brand">
+      <Image src={markRev} alt="" height={28} densities={[1, 2]} />
+      <Image src={wordRev} alt="" height={13} densities={[1, 2]} />
+    </div>
     <div class="row">
       <span>&copy; {year} {SITE.name} &middot; <a href="/privacy/">Privacy</a></span>
       <span>{SITE.disclaimer}</span>
@@ -14,5 +21,8 @@ const year = new Date().getFullYear();
 <style>
   .site-footer { background: var(--band-bg); color: var(--band-ink); font-size: var(--fs-small); }
   .row { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; justify-content: space-between; padding-top: 1.25rem; padding-bottom: 1.5rem; color: var(--band-muted); }
+  .foot-brand { display: flex; align-items: center; gap: 0.5rem; padding-top: 1.5rem; }
+  .foot-brand :global(img) { width: auto; display: block; }
+  .row { padding-top: 1rem; }
   a { color: var(--band-ink); text-decoration: underline; text-underline-offset: 3px; }
 </style>

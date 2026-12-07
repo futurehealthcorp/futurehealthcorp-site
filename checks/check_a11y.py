@@ -28,11 +28,12 @@ TEXT_PAIRS = [
     ("error", "bg", 4.5), ("error", "surface", 4.5),
     ("surface", "accent-hover", 4.5), ("band-bg", "band-accent-hover", 4.5),
     ("band-muted", "band-bg", 4.5),
+    ("surface", "hero-scrim", 4.5), ("band-ink", "hero-scrim", 4.5),
 ]
 
 _IMG = re.compile(r"<img\b[^>]*>", re.I)
 _SVG_IMG = re.compile(r"<svg\b[^>]*\brole=[\"']img[\"'][^>]*>", re.I)
-_ALT = re.compile(r"(?<![\w-])alt\s*=", re.I)
+_ALT = re.compile(r"(?<![\w-])alt(?=[\s=>/])", re.I)
 _LABEL = re.compile(r"""(?<![\w-])aria-label\s*=\s*(?:"[^"]+"|'[^']+')""", re.I)
 _HTML = re.compile(r"<html\b[^>]*>", re.I)
 

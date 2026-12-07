@@ -9,7 +9,7 @@ const { stage } = Astro.props;
   .stage { display: inline-flex; align-items: center; gap: 0.5rem; font-size: var(--fs-small); color: var(--muted); }
   .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--signal); animation: pulse 2.4s ease-in-out infinite; }
   @keyframes pulse {
-    0%, 100% { box-shadow: 0 0 0 0 rgba(15, 163, 163, 0.45); }
-    50% { box-shadow: 0 0 0 5px rgba(15, 163, 163, 0); }
+    0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--signal) 45%, transparent); }
+    50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--signal) 0%, transparent); }
   }
 </style>

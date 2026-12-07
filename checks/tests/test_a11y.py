@@ -94,3 +94,9 @@ def test_empty_alt_is_valid(site):
 def test_svg_with_empty_aria_label_is_caught(site):
     inject(site, '<svg role="img" aria-label="" viewBox="0 0 1 1"></svg>')
     assert static_problems(site) == ["/: <svg role=img> without aria-label"]
+
+
+def test_bare_alt_attribute_is_valid(site):
+    # minified HTML writes alt="" as a bare `alt`
+    inject(site, '<img alt src="/a.svg">')
+    assert static_problems(site) == []
