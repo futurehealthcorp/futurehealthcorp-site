@@ -1,0 +1,25 @@
+---
+import Base from '../../layouts/Base.astro';
+import Heartline from '../../components/Heartline.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import ContactBand from '../../components/ContactBand.astro';
+import { getProducts } from '../../lib/content';
+const products = await getProducts();
+---
+<Base title="Products" description="The product lines Future Health is building, and where each one stands today.">
+  <section class="section">
+    <div class="container">
+      <p class="eyebrow">Products</p>
+      <h1 class="page-title">What we're building.</h1>
+      <p class="lede">Each product line shares the same foundation: reliable sensing, careful software and a clear statement of where it stands today.</p>
+      <Heartline variant="divider" />
+      <div class="grid-3">{products.map((p) => <ProductCard product={p} />)}</div>
+    </div>
+  </section>
+  <ContactBand slot="before-footer" />
+</Base>
+
+<style>
+  .page-title { font-size: var(--fs-h2); }
+  .grid-3 { margin-top: 1.5rem; }
+</style>
