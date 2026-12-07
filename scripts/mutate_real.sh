@@ -1,0 +1,78 @@
+#!/usr/bin/env bash
+# Inject known problems into copies of the real build; every check must fail on its mutant.
+set -uo pipefail
+cd "$(dirname "$0")/.."
+test -d dist || { echo "run npm run build first"; exit 2; }
+tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
+status=0
+
+fresh() { rm -rf "$tmp/d"; cp -R dist "$tmp/d"; }
+# guard FILE MARKER NAME: the mutation must really be present, else the run is meaningless.
+guard() { grep -qF -- "$2" "$1" || { echo "MUTATION NOT APPLIED $3"; exit 2; }; }
+expect_fail() {
+  local name=$1; shift
+  if "$@" >/dev/null 2>&1; then echo "SURVIVED $name"; status=1; else echo "KILLED   $name"; fi
+}
+
+fresh; sed -i '' 's#</main>#<p>Our clinical-grade sensors</p></main>#' "$tmp/d/index.html"
+guard "$tmp/d/index.html" "Our clinical-grade sensors" "wording: clinical-grade on home"
+expect_fail "wording: clinical-grade on home" python3 checks/check_wording.py "$tmp/d"
+
+fresh; sed -i '' 's|</main>|<p>\&#9733;\&#9733;\&#9733; Great product</p></main>|' "$tmp/d/products/index.html"
+guard "$tmp/d/products/index.html" "&#9733;&#9733;&#9733; Great product" "wording: star rating on products"
+expect_fail "wording: star rating on products" python3 checks/check_wording.py "$tmp/d"
+
+fresh; sed -i '' 's#</head>#<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter"></head>#' "$tmp/d/contact/index.html"
+guard "$tmp/d/contact/index.html" "fonts.googleapis.com" "requests: Google Fonts on contact"
+expect_fail "requests: Google Fonts on contact" python3 checks/check_requests.py "$tmp/d"
+
+fresh; test -f "$tmp/d/products/smart-bed/index.html" || { echo "MUTATION NOT APPLIED links: product page removed"; exit 2; }
+rm "$tmp/d/products/smart-bed/index.html"
+expect_fail "links: product page removed" python3 checks/check_links.py "$tmp/d"
+
+fresh; sed -i '' 's#url=/products/#url=/approach/#' "$tmp/d/solutions/index.html"
+guard "$tmp/d/solutions/index.html" "url=/approach/" "links: legacy redirect points elsewhere"
+expect_fail "links: legacy redirect points elsewhere" python3 checks/check_links.py "$tmp/d"
+
+fresh; sed -i '' 's#</main>#<img src="/favicon.svg"></main>#' "$tmp/d/approach/index.html"
+guard "$tmp/d/approach/index.html" '<img src="/favicon.svg"></main>' "a11y: img without alt"
+expect_fail "a11y: img without alt" python3 checks/check_a11y.py "$tmp/d"
+
+fresh
+python3 - "$tmp/d" <<'PY' || { echo "MUTATION NOT APPLIED a11y: reduced-motion block removed"; exit 2; }
+import glob, re, sys
+changed = False
+for f in glob.glob(sys.argv[1] + "/_astro/*.css"):
+    s = open(f, encoding="utf-8").read()
+    out, i = [], 0
+    for m in re.finditer(r"@media[^{]*prefers-reduced-motion[^{]*\{", s):
+        if m.start() < i:
+            continue
+        out.append(s[i:m.start()])
+        depth, j = 1, m.end()
+        while depth and j < len(s):
+            depth += {"{": 1, "}": -1}.get(s[j], 0)
+            j += 1
+        i = j
+    out.append(s[i:])
+    new = "".join(out)
+    if new != s:
+        open(f, "w", encoding="utf-8").write(new)
+        changed = True
+sys.exit(0 if changed else 1)
+PY
+if grep -q 'prefers-reduced-motion' "$tmp"/d/_astro/*.css; then echo "MUTATION NOT APPLIED a11y: reduced-motion block removed"; exit 2; fi
+expect_fail "a11y: reduced-motion block removed" python3 checks/check_a11y.py "$tmp/d"
+
+fresh; dd if=/dev/zero of="$tmp/d/big.bin" bs=1000 count=2100 2>/dev/null
+test -s "$tmp/d/big.bin" || { echo "MUTATION NOT APPLIED budget: 2.1 MB extra file"; exit 2; }
+expect_fail "budget: 2.1 MB extra file" python3 checks/check_budget.py "$tmp/d"
+
+# Sanity: the unmutated copy must pass every check, otherwise "KILLED" means nothing.
+fresh
+for c in check_wording check_links check_requests check_a11y check_budget; do
+  python3 "checks/$c.py" "$tmp/d" >/dev/null 2>&1 || { echo "BASELINE FAILS $c"; status=1; }
+done
+
+[ $status -eq 0 ] && echo "OK mutations: all killed, baseline clean"
+exit $status
