@@ -89,6 +89,8 @@ POSITIVE = [
     ("<p>game-changing</p>", HYPE),
     ("<p>guaranteed results</p>", HYPE),
     ("<p>We guarantee accuracy</p>", HYPE),
+    ("<p>It guarantees accuracy</p>", HYPE),
+    ("<p>Guaranteed to work</p>", HYPE),
     ("<p>enterprise-grade</p>", HYPE),
     ("<p>industry-leading</p>", HYPE),
     ("<p>unparalleled accuracy</p>", HYPE),
@@ -101,6 +103,8 @@ POSITIVE = [
     ("<p>detects early-stage diseases</p>", DIAG),
     ("<p>detects a urinary tract infection</p>", DIAG),
     ("<p>It identifies diseases</p>", DIAG),
+    ("<h2>No extra steps</h2><p>It detects heart disease early.</p>", DIAG),
+    ("<ul><li>Nothing to wear</li><li>Detects heart disease early</li></ul>", DIAG),
 ]
 
 

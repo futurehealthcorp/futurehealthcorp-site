@@ -27,6 +27,10 @@ class _Diagnostic:
         r"\b(?:diagnos(?:e|es|ing)|detect(?:s|ing)?|predict(?:s|ing)?|identif(?:y|ies|ying))\s+"
         r"(?:[\w'-]+\s+){0,3}"
         r"(?P<noun>diseases?|conditions?|illness(?:es)?|infections?)\b", re.I)
+    # Block-level ends count as sentence ends (see visible_text block_breaks), so a heading
+    # such as "No extra steps" cannot negate the next paragraph. 12 words is enough for
+    # "Nothing we build is meant to replace professional judgement or to diagnose ...".
+    WINDOW = 12
     _NEGATION = re.compile(
         r"\b(?:not|never|no|none|nothing|cannot|can't|isn't|doesn't|don't|aren't|won't|without)\b",
         re.I)
@@ -37,7 +41,9 @@ class _Diagnostic:
             if noun.startswith("condition") and text[:m.start("noun")].lower().endswith("in "):
                 continue
             start = max(text.rfind(c, 0, m.start()) for c in ".!?") + 1
-            if self._NEGATION.search(text[start:m.start()]):
+            # a negation only counts within the last WINDOW words before the verb, same sentence
+            near = " ".join(text[start:m.start()].split()[-self.WINDOW:])
+            if self._NEGATION.search(near):
                 continue
             return m
         return None
@@ -71,7 +77,7 @@ RULES = [
     ("hype claim", re.compile(
         rf"\bworld{SEP}*class\b|\bbest{SEP}*in{SEP}*class\b|\bcutting{SEP}*edge\b"
         rf"|\bstate{SEP}*of{SEP}*the{SEP}*art\b|\brevolution(?:ary|i[sz]\w*)\b|\bbreakthrough\w*"
-        rf"|\bgame{SEP}*chang\w*|\bguaranteed{SEP}+(?:results?|accuracy|outcomes?|safety|savings)\b|\bwe{SEP}+guarantee\b|\benterprise{SEP}*grade\b"
+        rf"|\bgame{SEP}*chang\w*|\bguaranteed{SEP}+(?:results?|accuracy|outcomes?|safety|savings)\b|\bwe{SEP}+guarantee\b|\bguarantee[ds]?{SEP}+(?:accuracy|results?|outcomes?|safety|savings)\b|\bguaranteed{SEP}+to\b|\benterprise{SEP}*grade\b"
         rf"|\b(?:industry|market){SEP}*leading\b|\bunparalleled\b", re.I)),
     ("diagnostic claim", _Diagnostic()),
 ]
@@ -85,7 +91,7 @@ def scan(root):
     for f in html_files(root):
         raw = f.read_text(encoding="utf-8")
         stub = redirect_target(raw) is not None
-        text = visible_text(raw) + " " + attribute_text(raw)
+        text = visible_text(raw, block_breaks=True) + " " + attribute_text(raw)
         for name, rx in RULES:
             if stub and name in CONTENT_ONLY:
                 continue

@@ -42,8 +42,15 @@ def url_path(root, file):
     return "/" + rel.as_posix()
 
 
-def visible_text(text):
+_BLOCK_END = re.compile(r"(?i)</(?:p|li|h[1-6]|td|dd|dt|summary|div)\s*>")
+
+
+def visible_text(text, block_breaks=False):
+    """Visible text of a page. With block_breaks=True every closing block tag
+    also ends a sentence (". "), for checks that reason about sentences."""
     t = _DROP.sub(" ", text)
+    if block_breaks:
+        t = _BLOCK_END.sub(lambda m: m.group(0) + ". ", t)
     t = _INLINE.sub("", t)
     t = _TAG.sub(" ", t)
     return re.sub(r"\s+", " ", html.unescape(t)).strip()

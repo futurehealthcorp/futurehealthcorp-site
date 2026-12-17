@@ -37,3 +37,11 @@ def test_attribute_text_collects_attributes_tel_and_ldjson():
     for want in ("C1", "A1", "T1", "L1", "tel:+15550100199", '"k": "J1"'):
         assert want in t
     assert "NOPE" not in t and "/n/" not in t and "/s.svg" not in t
+
+
+def test_visible_text_block_breaks_end_sentences_only_when_asked():
+    html = "<h2>No extra steps</h2><p>It detects.</p><ul><li>a</li><li>b</li></ul>"
+    assert visible_text(html) == "No extra steps It detects. a b"
+    t = visible_text(html, block_breaks=True)
+    assert t.startswith("No extra steps . It detects. .")
+    assert visible_text("<p>clinical-gra<b>de</b></p>", block_breaks=True).startswith("clinical-grade")
