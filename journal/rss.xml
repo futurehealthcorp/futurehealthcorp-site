@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Future Health Journal</title>
+    <link>https://futurehealthcorp.com/journal/</link>
+    <atom:link href="https://futurehealthcorp.com/journal/rss.xml" rel="self" type="application/rss+xml" />
+    <description>Notes on connected care from Future Health.</description>
+    <language>en</language>
+    <item>
+      <title>Why we start with the signal</title>
+      <link>https://futurehealthcorp.com/journal/2026-12-17-why-we-start-with-the-signal/</link>
+      <guid isPermaLink="true">https://futurehealthcorp.com/journal/2026-12-17-why-we-start-with-the-signal/</guid>
+      <pubDate>Thu, 17 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Better models cannot recover information the hardware never measured. That is why every product we build starts with the sensor and the room it works in.</description>
+    </item>
+    <item>
+      <title>Designing for the night shift</title>
+      <link>https://futurehealthcorp.com/journal/2026-12-17-designing-for-the-night-shift/</link>
+      <guid isPermaLink="true">https://futurehealthcorp.com/journal/2026-12-17-designing-for-the-night-shift/</guid>
+      <pubDate>Thu, 17 Dec 2026 00:00:00 GMT</pubDate>
+      <description>In wards and care homes, an alert that fires too often does as much harm as one that never fires. What that means for how we design the Smart Bed.</description>
+    </item>
+    <item>
+      <title>A draft, not a decision</title>
+      <link>https://futurehealthcorp.com/journal/2026-12-17-a-draft-not-a-decision/</link>
+      <guid isPermaLink="true">https://futurehealthcorp.com/journal/2026-12-17-a-draft-not-a-decision/</guid>
+      <pubDate>Thu, 17 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Documentation tools can give clinicians time back, but only if the clinician stays the author of the record. Here is how we design for that.</description>
+    </item>
+  </channel>
+</rss>
