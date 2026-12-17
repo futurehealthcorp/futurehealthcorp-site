@@ -51,6 +51,13 @@ def test_missing_nav_link_fails(tmp_path):
     assert check(tmp_path) == ["/about/: primary nav missing /platform/"]
 
 
+def test_every_primary_nav_is_checked(tmp_path):
+    make(tmp_path)
+    nav = lambda links: ('<nav aria-label="Primary">' + "".join(f'<a href="{h}">x</a>' for h in links) + "</nav>")
+    write(tmp_path, "x/index.html", "<html><body>" + nav(FULL) + nav(["/products/", "/about/", "/contact/"]) + "</body></html>")
+    assert check(tmp_path) == ["/x/: primary nav missing /platform/"]
+
+
 def test_page_without_primary_nav_fails(tmp_path):
     make(tmp_path)
     write(tmp_path, "x/index.html", '<!doctype html><html lang="en"><body><main></main></body></html>')
@@ -77,6 +84,20 @@ def test_faq_for_another_product_fails(tmp_path):
 def test_faq_without_product_on_product_page_fails(tmp_path):
     make(tmp_path, product_faq="")
     assert check(tmp_path) == ["/products/smart-bed/: FAQ item for (no product)"]
+
+
+def test_faq_item_without_the_attribute_fails(tmp_path):
+    make(tmp_path)
+    write(tmp_path, "products/smart-bed/index.html",
+          page(FULL, '<details class="faq-item"><summary>Q</summary></details>'))
+    assert check(tmp_path) == ["/products/smart-bed/: FAQ item for (no product)"]
+
+
+def test_mobile_menu_details_is_not_an_faq_item(tmp_path):
+    make(tmp_path)
+    write(tmp_path, "products/smart-bed/index.html",
+          page(FULL, '<details class="nav-mobile"><summary>Menu</summary></details>'))
+    assert check(tmp_path) == []
 
 
 def test_product_id_must_match_a_whole_word(tmp_path):

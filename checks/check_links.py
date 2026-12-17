@@ -4,7 +4,8 @@
     python3 checks/check_links.py dist [redirects.json]
 
 redirects.json defaults to the file next to astro.config.mjs; it is the same
-mapping Astro uses, so the two cannot drift apart.
+mapping Astro uses, so the two cannot drift apart. A redirect target with a #fragment must
+point at a page that really has that id (outside comments, scripts, styles and templates).
 """
 import html
 import json
@@ -27,12 +28,16 @@ _LOC = re.compile(r"(?is)<loc>\s*(.*?)\s*</loc>")
 _SCHEME = re.compile(r"^[a-z][a-z0-9+.-]*:", re.I)
 
 
-def _has_id(text, frag):
-    f = re.escape(frag)
-    return re.search(rf"""\sid\s*=\s*(?:"{f}"|'{f}'|{f}(?=[\s>]))""", text) is not None
-
-
 DEFAULT_REDIRECTS = Path(__file__).resolve().parents[1] / "redirects.json"
+
+
+_COMMENT = re.compile(r"(?s)<!--.*?-->")
+
+
+def _has_id(text, frag):
+    text = _DROP.sub(" ", _COMMENT.sub(" ", text))
+    f = re.escape(frag)
+    return re.search(rf"""(?i:\sid)\s*=\s*(?:"{f}"|'{f}'|{f}(?=[\s>]))""", text) is not None
 
 
 def _values(text):
@@ -158,7 +163,9 @@ def check(root, redirects_file=DEFAULT_REDIRECTS):
         if "#" in new:
             path, frag = new.split("#", 1)
             target = root / path.strip("/") / "index.html"
-            if target.is_file() and not _has_id(target.read_text(encoding="utf-8"), frag):
+            if not target.is_file():
+                problems.append(f"{label}: cannot check anchor #{frag}: {path} is not a page")
+            elif not _has_id(target.read_text(encoding="utf-8"), frag):
                 problems.append(f"{label}: redirect anchor #{frag} missing on {path}")
     return sorted(set(problems))
 

@@ -3,7 +3,7 @@
 
     python3 checks/check_structure.py dist
 
-1. Every content page has a primary nav (the first <nav aria-label="Primary">) that links
+1. Every content page has a primary nav (every <nav aria-label="Primary">) that links
    to /products/, /platform/, /about/ and /contact/, and to /journal/ once the journal exists.
 2. A FAQ item on a product page (<details ... data-products="a b">) must name that product.
 3. The journal index (/journal/) lists its posts newest first, by <time datetime>.
@@ -18,7 +18,9 @@ from common import content_pages, html_files, url_path  # noqa: E402
 BASE_NAV = ("/products/", "/platform/", "/about/", "/contact/")
 _NAV = re.compile(r"""(?is)<nav\b[^>]*\baria-label\s*=\s*["']Primary["'][^>]*>(.*?)</nav>""")
 _HREF = re.compile(r"""(?is)\bhref\s*=\s*["']([^"']*)["']""")
-_FAQ = re.compile(r"""(?is)<details\b[^>]*\bdata-products\s*=\s*["']([^"']*)["']""")
+_DETAILS = re.compile(r"""(?is)<details\b([^>]*)>""")
+_CLASS = re.compile(r"""(?is)\bclass\s*=\s*(?:"([^"]*)"|'([^']*)')""")
+_PRODUCTS = re.compile(r"""(?is)\bdata-products\s*=\s*(?:"([^"]*)"|'([^']*)')""")
 _PRODUCT_PAGE = re.compile(r"^/products/([^/]+)/$")
 _POSTS = re.compile(r"""(?is)<ul\b[^>]*\bclass\s*=\s*["'][^"']*\bposts\b[^"']*["'][^>]*>(.*?)</ul>""")
 _DATETIME = re.compile(r"""(?is)<time\b[^>]*\bdatetime\s*=\s*["']([^"']+)["']""")
@@ -29,6 +31,19 @@ def required_nav(root):
     return BASE_NAV + (("/journal/",) if journal else ())
 
 
+def _faq_products(raw):
+    """data-products value of each FAQ item (<details> whose class has the word faq-item)."""
+    out = []
+    for d in _DETAILS.finditer(raw):
+        attrs = d.group(1)
+        c = _CLASS.search(attrs)
+        if not c or "faq-item" not in (c.group(1) or c.group(2) or "").split():
+            continue
+        p = _PRODUCTS.search(attrs)
+        out.append((p.group(1) or p.group(2) or "") if p else "")
+    return out
+
+
 def check(root):
     root = Path(root)
     need = required_nav(root)
@@ -36,15 +51,15 @@ def check(root):
     for f in content_pages(root):
         page = url_path(root, f)
         raw = f.read_text(encoding="utf-8")
-        nav = _NAV.search(raw)
-        if not nav:
+        navs = _NAV.findall(raw)
+        if not navs:
             problems.append(f"{page}: no primary nav")
         else:
-            hrefs = set(_HREF.findall(nav.group(1)))
-            problems += [f"{page}: primary nav missing {h}" for h in need if h not in hrefs]
+            missing = {h for n in navs for h in need if h not in set(_HREF.findall(n))}
+            problems += [f"{page}: primary nav missing {h}" for h in need if h in missing]
         m = _PRODUCT_PAGE.match(page)
         if m:
-            for listed in _FAQ.findall(raw):
+            for listed in _faq_products(raw):
                 if m.group(1) not in listed.split():
                     problems.append(f"{page}: FAQ item for {listed or '(no product)'}")
         if page == "/journal/":

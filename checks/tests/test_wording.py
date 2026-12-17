@@ -88,6 +88,7 @@ POSITIVE = [
     ("<p>a breakthrough in sleep</p>", HYPE),
     ("<p>game-changing</p>", HYPE),
     ("<p>guaranteed results</p>", HYPE),
+    ("<p>We guarantee accuracy</p>", HYPE),
     ("<p>enterprise-grade</p>", HYPE),
     ("<p>industry-leading</p>", HYPE),
     ("<p>unparalleled accuracy</p>", HYPE),
@@ -95,6 +96,11 @@ POSITIVE = [
     ("<p>predicts chronic conditions</p>", DIAG),
     ("<p>diagnoses sleep apnoea conditions</p>", DIAG),
     ("<p>detects infections</p>", DIAG),
+    ("<p>Designed to diagnose disease early</p>", DIAG),
+    ("<p>can detect heart disease</p>", DIAG),
+    ("<p>detects early-stage diseases</p>", DIAG),
+    ("<p>detects a urinary tract infection</p>", DIAG),
+    ("<p>It identifies diseases</p>", DIAG),
 ]
 
 
@@ -116,6 +122,15 @@ def test_every_rule_has_a_positive_case():
     "Not designed to diagnose or treat any condition",
     "It suggests a diagnosis code", "Leading to fewer rounds", "A leading cause of falls",
     "State of the ward at night", "Detects movement and pressure changes",
+    "We cannot guarantee that data sent over the internet is secure.",
+    "a 30-day money-back guarantee",
+    "It never diagnoses or predicts any condition.",
+    "Staff are alerted when it detects changes in condition.",
+    "None of our products is designed to diagnose or treat a condition on its own.",
+    "Insights are intended for general wellness, such as effort, sleep and recovery, and are not designed to diagnose or treat any condition.",
+    "Nothing we build is meant to replace professional judgement or to diagnose or treat a condition on its own.",
+    "Insights are intended for general wellness, not for diagnosing or treating any condition.",
+    "When the software suggests a diagnosis or procedure code",
 ])
 def test_innocent_text_does_not_fire(site, fragment):
     inject(site, f"<p>{fragment}</p>")

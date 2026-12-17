@@ -6,6 +6,7 @@
 Scans every HTML file, including redirect stubs: visible text plus alt/title/
 aria-label/content attributes, tel: links and JSON-LD blocks. Reports the page and the
 rule name only, never the matched text (the phone rule must not echo numbers).
+Rules in CONTENT_ONLY (hype) skip redirect stubs, which echo old URLs that cannot change.
 """
 import re
 import sys
@@ -17,6 +18,30 @@ from common import attribute_text, html_files, redirect_target, url_path, visibl
 # Separator allowed between words: whitespace, hyphen, soft hyphen,
 # zero-width space, and the Unicode dashes U+2010-U+2015.
 SEP = r"[\s\-\u00ad\u200b\u2010-\u2015]"
+
+
+class _Diagnostic:
+    """Diagnostic claims, minus negated sentences and the phrase "in condition"."""
+
+    _RX = re.compile(
+        r"\b(?:diagnos(?:e|es|ing)|detect(?:s|ing)?|predict(?:s|ing)?|identif(?:y|ies|ying))\s+"
+        r"(?:[\w'-]+\s+){0,3}"
+        r"(?P<noun>diseases?|conditions?|illness(?:es)?|infections?)\b", re.I)
+    _NEGATION = re.compile(
+        r"\b(?:not|never|no|none|nothing|cannot|can't|isn't|doesn't|don't|aren't|won't|without)\b",
+        re.I)
+
+    def search(self, text):
+        for m in self._RX.finditer(text):
+            noun = m.group("noun").lower()
+            if noun.startswith("condition") and text[:m.start("noun")].lower().endswith("in "):
+                continue
+            start = max(text.rfind(c, 0, m.start()) for c in ".!?") + 1
+            if self._NEGATION.search(text[start:m.start()]):
+                continue
+            return m
+        return None
+
 
 RULES = [
     ("clinical-grade claim", re.compile(
@@ -46,11 +71,9 @@ RULES = [
     ("hype claim", re.compile(
         rf"\bworld{SEP}*class\b|\bbest{SEP}*in{SEP}*class\b|\bcutting{SEP}*edge\b"
         rf"|\bstate{SEP}*of{SEP}*the{SEP}*art\b|\brevolution(?:ary|i[sz]\w*)\b|\bbreakthrough\w*"
-        rf"|\bgame{SEP}*chang\w*|\bguarantee[ds]?\b|\benterprise{SEP}*grade\b"
+        rf"|\bgame{SEP}*chang\w*|\bguaranteed{SEP}+(?:results?|accuracy|outcomes?|safety|savings)\b|\bwe{SEP}+guarantee\b|\benterprise{SEP}*grade\b"
         rf"|\b(?:industry|market){SEP}*leading\b|\bunparalleled\b", re.I)),
-    ("diagnostic claim", re.compile(
-        r"\b(?:diagnoses|detects|predicts)\s+(?:\w+\s+){0,2}"
-        r"(?:diseases?|conditions?|illness(?:es)?|infections?)\b", re.I)),
+    ("diagnostic claim", _Diagnostic()),
 ]
 
 # Legacy redirect stubs echo the old URL in their body; those URLs cannot change.

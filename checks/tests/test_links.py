@@ -1,7 +1,7 @@
 import json
 
 from check_links import check
-from conftest import inject
+from conftest import REDIRECT_PAGE, inject
 
 
 def write_redirects(tmp_path, mapping):
@@ -50,6 +50,34 @@ def test_redirect_target_must_exist(site, tmp_path):
     (site / "products" / "index.html").unlink()
     problems = check(site, write_redirects(tmp_path, {"/solutions": "/products/"}))
     assert "/solutions/: redirect target /products/ does not exist" in problems
+
+
+def _anchor_case(site, tmp_path, fragment_html, page="products/index.html"):
+    _stub(site, "/approach", "/products/#approach")
+    inject(site, fragment_html, page=page)
+    rd = write_redirects(tmp_path, {"/solutions": "/products/", "/approach": "/products/#approach"})
+    return check(site, rd)
+
+
+MISSING = ["/approach/: redirect anchor #approach missing on /products/"]
+
+
+def test_anchor_id_only_in_a_comment_is_missing(site, tmp_path):
+    assert _anchor_case(site, tmp_path, '<!-- <section id="approach"></section> -->') == MISSING
+
+
+def test_anchor_id_only_in_a_script_is_missing(site, tmp_path):
+    assert _anchor_case(site, tmp_path, "<script>var h='<i id=\"approach\">';</script>") == MISSING
+
+
+def test_anchor_id_attribute_name_is_case_insensitive(site, tmp_path):
+    assert _anchor_case(site, tmp_path, '<section ID="approach"></section>') == []
+
+
+def test_anchor_on_a_non_page_target_is_reported(site, tmp_path):
+    _stub(site, "/approach", "/a.svg#x")
+    rd = write_redirects(tmp_path, {"/solutions": "/products/", "/approach": "/a.svg#x"})
+    assert check(site, rd) == ["/approach/: cannot check anchor #x: /a.svg is not a page"]
 
 
 # --- hardening ---------------------------------------------------------------
@@ -168,9 +196,6 @@ def test_file_path_without_slash_resolves(site, tmp_path):
 def test_srcset_extra_spaces(site, tmp_path):
     inject(site, '<img src="/a.svg" srcset=" /a.svg 1x ,  /b.svg 2x " alt="x">')
     assert run(site, tmp_path) == ["/: broken link /b.svg"]
-
-
-from conftest import REDIRECT_PAGE  # noqa: E402
 
 
 def _stub(site, old, target):
