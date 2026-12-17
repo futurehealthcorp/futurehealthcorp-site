@@ -1,0 +1,39 @@
+---
+import Base from '../layouts/Base.astro';
+import Heartline from '../components/Heartline.astro';
+import { SITE } from '../lib/site';
+const skills = [
+  { title: 'Hardware and sensing', text: 'Designing sensors, microphones and devices that keep working in real rooms and real weather.' },
+  { title: 'Signal processing and machine learning', text: 'Turning noisy physiological and audio signals into measurements and models that can be checked.' },
+  { title: 'Clinical workflow', text: 'Knowing how exam rooms, wards and care homes actually run, and where a product helps or gets in the way.' },
+  { title: 'Product design', text: 'Making complex output readable at a glance, for people who are busy with something more important.' },
+];
+---
+<Base title="Careers" description="What Future Health looks for in the people who join us, and how to get in touch.">
+  <section class="section">
+    <div class="container">
+      <p class="eyebrow">Careers</p>
+      <h1 class="page-title">Work on care people can trust.</h1>
+      <p class="lede">We are a small team building sensing hardware and AI software for exam rooms, wards and the outdoors. We do not list open roles at the moment, but we want to hear from people who could help.</p>
+      <Heartline variant="divider" />
+      <h2>What we look for.</h2>
+      <div class="grid-2 spaced">{skills.map((x) => <div><h3>{x.title}</h3><p>{x.text}</p></div>)}</div>
+    </div>
+  </section>
+  <section class="section section--surface">
+    <div class="container prose">
+      <h2>How we work</h2>
+      <p>We start from the setting, build with the people who will use what we make, and say plainly what a product can and cannot do yet. The principles on our <a href="/about/#approach">About page</a> apply to how we hire as much as to what we build.</p>
+      <h2>Get in touch</h2>
+      <p>Write to <a href={`mailto:${SITE.careersEmail}`}>{SITE.careersEmail}</a> with a short note about what you have worked on and what you would like to work on next. A link to your work or a CV is welcome. We read every message and reply to those we can take further.</p>
+      <p>How we handle what you send is described in our <a href="/privacy/">privacy notice</a>.</p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .grid-2 { display: grid; gap: 1.5rem 3rem; grid-template-columns: 1fr; }
+  @media (min-width: 768px) { .grid-2 { grid-template-columns: repeat(2, 1fr); } }
+  h3 { color: var(--ink); }
+  .prose h2:first-child { margin-top: 0; }
+</style>

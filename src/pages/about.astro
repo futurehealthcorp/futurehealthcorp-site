@@ -1,0 +1,71 @@
+---
+import Base from '../layouts/Base.astro';
+import Heartline from '../components/Heartline.astro';
+import ContactBand from '../components/ContactBand.astro';
+const principles = [
+  { title: 'Signal first', text: 'Every product starts with the sensor and the environment it has to work in: an exam room, a ward, a mountain trail. We would rather capture fewer signals well than many signals badly, because no model can recover information the hardware never measured.' },
+  { title: 'Validated, not assumed', text: 'We treat accuracy as something to be measured, not claimed. Our aim is to compare readings against reference devices, be open about where they fall short, and describe each product by the stage it has actually reached.' },
+  { title: 'Privacy by default', text: 'Health data is personal. We collect it for a stated purpose, keep only what that purpose needs, and aim to design access so that the people it describes stay in control of it.' },
+  { title: 'People stay in charge', text: 'Our software drafts, flags and summarises. Clinicians and users decide. Nothing we build is meant to replace professional judgement or to diagnose or treat a condition on its own.' },
+];
+const build = [
+  { title: 'Start from the setting', text: 'We design each product around a specific place and the people who work there, and only then decide what to measure.' },
+  { title: 'Build with the people who will use it', text: 'Clinicians, care staff and outdoor users shape our products through early evaluation, long before a design is fixed.' },
+  { title: 'Small and focused', text: 'We are a small team working on three product lines that share one data foundation, so that what we learn in one setting improves the others.' },
+];
+---
+<Base title="About" description="Why Future Health exists, the principles we hold ourselves to, and how we build.">
+  <section class="section">
+    <div class="container">
+      <p class="eyebrow">About</p>
+      <h1 class="page-title">Care that starts with a clear signal.</h1>
+      <p class="lede">Future Health builds sensing hardware and AI software for the places where health is looked after: the exam room, the ward and the outdoors.</p>
+      <Heartline variant="divider" />
+      <div class="prose">
+        <h2>Why we exist</h2>
+        <p>A great deal of care depends on noticing things in time: what a patient mentioned during a visit, how long a resident has lain in one position, how tired someone is on the third day of a hike. People notice these things when they have the time and attention to spare, and often they do not.</p>
+        <p>We think the answer is not more screens or more data. It is sensing built for the place it is used, software that turns the signal into something a person can read quickly, and a clear line that leaves every decision with a person.</p>
+      </div>
+    </div>
+  </section>
+  <section class="section section--surface" id="approach" aria-labelledby="approach-title">
+    <div class="container">
+      <p class="eyebrow">Approach</p>
+      <h2 id="approach-title">Our approach.</h2>
+      <ol class="list">
+        {principles.map((x, i) => (
+          <li><span class="num">{String(i + 1).padStart(2, '0')}</span><div><h3>{x.title}</h3><p>{x.text}</p></div></li>
+        ))}
+      </ol>
+    </div>
+  </section>
+  <section class="section">
+    <div class="container">
+      <h2>How we build.</h2>
+      <div class="grid-3 spaced">{build.map((x) => <div><h3>{x.title}</h3><p>{x.text}</p></div>)}</div>
+    </div>
+  </section>
+  <section class="section section--surface">
+    <div class="container">
+      <h2>Where we are.</h2>
+      <p class="lede">All three product lines are in development. Each product page says which stage it has reached, and we update it when that changes.</p>
+      <ul class="links spaced">
+        <li><a class="link-arrow" href="/products/">See our products</a></li>
+        <li><a class="link-arrow" href="/platform/">How the platform works</a></li>
+        <li><a class="link-arrow" href="/careers/">Work with us</a></li>
+      </ul>
+    </div>
+  </section>
+  <ContactBand slot="before-footer" />
+</Base>
+
+<style>
+  .list { list-style: none; padding: 0; margin: 1.5rem 0 0; }
+  .list li { display: grid; grid-template-columns: 3rem 1fr; gap: 1rem; padding: 1.5rem 0; border-top: 1px solid var(--line); }
+  .list li:first-child { border-top: 0; padding-top: 0.5rem; }
+  .list h3 { font-size: 1.25rem; font-weight: 500; letter-spacing: -0.02em; }
+  .list p { max-width: 40rem; }
+  .num { font-variant-numeric: tabular-nums; color: var(--accent); font-size: var(--fs-small); padding-top: 0.3rem; }
+  h3 { color: var(--ink); }
+  .links { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0.75rem 2rem; }
+</style>

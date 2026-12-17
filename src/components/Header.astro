@@ -10,7 +10,8 @@ const { overlay = false } = Astro.props;
 const posts = await getPublishedPosts();
 const links = [
   { href: '/products/', label: 'Products' },
-  { href: '/approach/', label: 'Approach' },
+  { href: '/platform/', label: 'Platform' },
+  { href: '/about/', label: 'About' },
   ...(posts.length ? [{ href: '/journal/', label: 'Journal' }] : []),
 ];
 const path = Astro.url.pathname;

@@ -54,12 +54,12 @@ fresh; test -f "$tmp/d/products/smart-bed/index.html" || { echo "MUTATION NOT AP
 rm "$tmp/d/products/smart-bed/index.html"
 expect_fail "links: product page removed" "/products/smart-bed/" python3 checks/check_links.py "$tmp/d"
 
-fresh; sed -i '' 's#url=/products/#url=/approach/#' "$tmp/d/solutions/index.html"
-guard "$tmp/d/solutions/index.html" "url=/approach/" "links: legacy redirect points elsewhere"
+fresh; sed -i '' 's#url=/products/#url=/about/#' "$tmp/d/solutions/index.html"
+guard "$tmp/d/solutions/index.html" "url=/about/" "links: legacy redirect points elsewhere"
 expect_fail "links: legacy redirect points elsewhere" "/solutions/" python3 checks/check_links.py "$tmp/d"
 
-fresh; sed -i '' 's#</main>#<img src="/favicon.svg"></main>#' "$tmp/d/approach/index.html"
-guard "$tmp/d/approach/index.html" '<img src="/favicon.svg"></main>' "a11y: img without alt"
+fresh; sed -i '' 's#</main>#<img src="/favicon.svg"></main>#' "$tmp/d/about/index.html"
+guard "$tmp/d/about/index.html" '<img src="/favicon.svg"></main>' "a11y: img without alt"
 expect_fail "a11y: img without alt" "without alt" python3 checks/check_a11y.py "$tmp/d"
 
 fresh
