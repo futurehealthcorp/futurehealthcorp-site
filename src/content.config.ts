@@ -3,6 +3,7 @@ import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { STAGES } from './lib/stages';
 import { IMAGE_NOTES } from './lib/imageNotes';
+import { FAQ_GROUPS } from './lib/faq';
 
 const products = defineCollection({
   loader: glob({ base: './src/content/products', pattern: '*.md' }),
@@ -32,4 +33,14 @@ const journal = defineCollection({
   }),
 });
 
-export const collections = { products, journal };
+const faq = defineCollection({
+  loader: glob({ base: './src/content/faq', pattern: '*.md' }),
+  schema: z.strictObject({
+    question: z.string().min(1).max(140),
+    group: z.enum(FAQ_GROUPS),
+    products: z.array(z.string().min(1)).default([]),
+    order: z.number().int(),
+  }),
+});
+
+export const collections = { products, journal, faq };

@@ -12,7 +12,12 @@ const year = new Date().getFullYear();
       <Image src={wordRev} alt="" height={13} densities={[1, 2]} />
     </div>
     <div class="row">
-      <span>&copy; {year} {SITE.name} &middot; <a href="/privacy/">Privacy</a></span>
+      <span>&copy; {year} {SITE.name}</span>
+      <nav class="foot-nav" aria-label="Footer">
+        <a href="/faq/">FAQ</a>
+        <a href="/careers/">Careers</a>
+        <a href="/privacy/">Privacy</a>
+      </nav>
       <span>{SITE.disclaimer}</span>
     </div>
   </div>
@@ -24,5 +29,6 @@ const year = new Date().getFullYear();
   .foot-brand { display: flex; align-items: center; gap: 0.5rem; padding-top: 1.5rem; }
   .foot-brand :global(img) { width: auto; display: block; }
   .row { padding-top: 1rem; }
+  .foot-nav { display: flex; gap: 1.25rem; }
   a { color: var(--band-ink); text-decoration: underline; text-underline-offset: 3px; }
 </style>

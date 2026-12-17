@@ -1,0 +1,29 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+interface Props { items: CollectionEntry<'faq'>[] }
+const { items } = Astro.props;
+const entries = await Promise.all(items.map(async (item) => ({ item, Content: (await render(item)).Content })));
+---
+<div class="faq">
+  {entries.map(({ item, Content }) => (
+    <details class="faq-item" id={`faq-${item.id}`} data-products={item.data.products.join(' ')}>
+      <summary>{item.data.question}</summary>
+      <div class="answer"><Content /></div>
+    </details>
+  ))}
+</div>
+
+<style>
+  .faq { border-bottom: 1px solid var(--line); }
+  .faq-item { border-top: 1px solid var(--line); }
+  .faq-item summary {
+    list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: baseline;
+    gap: 1rem; padding: 1rem 0; min-height: 44px; font-weight: 500; color: var(--ink);
+  }
+  .faq-item summary::-webkit-details-marker { display: none; }
+  .faq-item summary::after { content: '+'; color: var(--accent); font-weight: 600; flex: none; }
+  .faq-item[open] summary::after { content: '\2212'; }
+  .answer { padding-bottom: 1.25rem; max-width: 40rem; }
+  .answer :global(p) { margin: 0; color: var(--ink); }
+  .answer :global(p + p) { margin-top: 0.75em; }
+</style>
