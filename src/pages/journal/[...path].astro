@@ -2,6 +2,7 @@
 import { render, type CollectionEntry } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Heartline from '../../components/Heartline.astro';
+import ContactBand from '../../components/ContactBand.astro';
 import { getPublishedPosts } from '../../lib/content';
 
 type Post = CollectionEntry<'journal'>;
@@ -17,18 +18,23 @@ interface Props { posts: Post[]; post?: Post }
 const { posts, post } = Astro.props;
 const fmt = new Intl.DateTimeFormat('en', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 const iso = (d: Date) => d.toISOString().slice(0, 10);
+const words = post ? (post.body ?? '').split(/\s+/).filter(Boolean).length : 0;
+const minutes = Math.max(1, Math.round(words / 220));
 const Content = post ? (await render(post)).Content : null;
 ---
 {post && Content ? (
   <Base title={post.data.title} description={post.data.summary} type="article">
     <article class="section">
       <div class="container prose">
-        <p class="eyebrow"><a href="/journal/">Journal</a> &middot; <time datetime={iso(post.data.date)}>{fmt.format(post.data.date)}</time></p>
+        <p class="eyebrow"><a href="/journal/">Journal</a> &middot; <time datetime={iso(post.data.date)}>{fmt.format(post.data.date)}</time> &middot; {minutes} min read</p>
         <h1 class="page-title">{post.data.title}</h1>
+        <p class="lede">{post.data.summary}</p>
         <Heartline variant="divider" />
         <Content />
+        <p class="back"><a class="link-arrow" href="/journal/">All notes</a></p>
       </div>
     </article>
+    <ContactBand slot="before-footer" />
   </Base>
 ) : (
   <Base title="Journal" description="Notes on connected care from Future Health.">
@@ -52,5 +58,6 @@ const Content = post ? (await render(post)).Content : null;
   .posts li { display: grid; grid-template-columns: 1fr; gap: 1rem; padding: 1rem 0; border-top: 1px solid var(--line); }
   @media (min-width: 600px) { .posts li { grid-template-columns: 9rem 1fr; } }
   .posts time { color: var(--muted); font-size: var(--fs-small); }
+  .back { margin-top: 3rem; }
   .posts p { margin-top: 0.25rem; }
 </style>
