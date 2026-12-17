@@ -22,14 +22,15 @@ const products = await getProducts();
   <section class="section">
     <div class="container">
       <p class="eyebrow">Platform</p>
-      <h1 class="page-title">One foundation, three settings.</h1>
-      <p class="lede">CareFusion AI, the Smart Bed and our outdoor devices are built on the same foundation: four layers that take a raw signal to a decision a person can make. What follows describes the design.</p>
+      <h1 class="page-title">One foundation under every product.</h1>
+      <p class="lede">Every product we build stands on the same foundation: four layers that take a raw signal to a decision a person can make. What follows describes the design.</p>
       <Heartline variant="divider" />
+      <h2>Four layers.</h2>
       <div class="split">
         <LayerDiagram layers={layers} label="Four layers, from the hardware up: Sense, Signal, Understand, Act. Each layer passes its output to the one above, and the last step is always a person's decision." />
         <ol class="list">
           {layers.map((x, i) => (
-            <li><span class="num">{String(i + 1).padStart(2, '0')}</span><div><h2>{x.title}</h2><p>{x.text}</p></div></li>
+            <li><span class="num">{String(i + 1).padStart(2, '0')}</span><div><h3>{x.title}</h3><p>{x.text}</p></div></li>
           ))}
         </ol>
       </div>
@@ -60,7 +61,7 @@ const products = await getProducts();
   .list { list-style: none; padding: 0; margin: 0; }
   .list li { display: grid; grid-template-columns: 3rem 1fr; gap: 1rem; padding: 1.25rem 0; border-top: 1px solid var(--line); }
   .list li:first-child { border-top: 0; padding-top: 0; }
-  .list h2 { font-size: 1.375rem; }
+  .list h3 { font-size: 1.375rem; }
   .list p { max-width: 36rem; }
   .num { font-variant-numeric: tabular-nums; color: var(--accent); font-size: var(--fs-small); padding-top: 0.35rem; }
   h3 { color: var(--ink); }

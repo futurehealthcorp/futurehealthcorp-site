@@ -20,9 +20,9 @@ A smartwatch and a smart ring designed to work as a pair. The watch is for the d
 ## How it is designed to work
 
 1. **Track the day.** The watch follows heart rate, effort and time on the move, and is designed to keep working without a phone signal.
-2. **Read the night.** The ring follows sleep and resting heart rate, which are early signs of how well the body is recovering.
+2. **Read the night.** The ring follows sleep and resting heart rate, two signals often used to gauge recovery.
 3. **Combine.** The software brings both together, so advice reflects the whole picture rather than one device.
-4. **Suggest.** You get one clear suggestion at a time, such as slowing down, drinking water or taking a rest day, and you decide what to do with it.
+4. **Suggest.** You get one clear suggestion at a time, such as easing the pace, taking a break or taking a rest day, and you decide what to do with it.
 
 ## Design goals
 

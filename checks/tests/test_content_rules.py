@@ -57,3 +57,16 @@ def test_no_published_posts_hides_journal(tmp_path):
     home = (site / "dist" / "index.html").read_text(encoding="utf-8")
     assert 'href="/journal/"' not in home
     assert not (site / "dist" / "journal").exists()
+
+
+@pytest.mark.slow
+def test_available_product_with_available_now_faq_fails_build(tmp_path):
+    site = _copy_project(tmp_path)
+    assert (site / "src/content/faq/available-now.md").is_file()
+    p = site / "src/content/products/smart-bed.md"
+    t = p.read_text(encoding="utf-8")
+    assert "\nstage: in-development\n" in t
+    p.write_text(t.replace("\nstage: in-development\n", "\nstage: available\n", 1), encoding="utf-8")
+    r = _build(site)
+    assert r.returncode != 0, "an available product must not ship with the available-now FAQ"
+    assert 'FAQ "available-now" says nothing is on sale, but a product is available: update the FAQ' in r.stdout + r.stderr

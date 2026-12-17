@@ -43,7 +43,7 @@ const faqs = await getFaqs(product.id);
       <div class="prose prose--product"><Content /></div>
       {faqs.length > 0 && (
         <section class="faq-block" aria-labelledby="product-faq">
-          <h2 id="product-faq">Questions about {name}</h2>
+          <h2 id="product-faq">Questions and answers</h2>
           <FaqList items={faqs} />
           <p><a class="link-arrow" href="/faq/">All questions</a></p>
         </section>

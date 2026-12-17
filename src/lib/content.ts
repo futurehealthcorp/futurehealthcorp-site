@@ -9,7 +9,8 @@ export async function getProducts() {
 
 export async function getPublishedPosts() {
   const all = await getCollection('journal', (e) => !e.data.draft);
-  return all.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf() || a.id.localeCompare(b.id, 'en'));
+  // same-day posts: reverse id order, so the newest-written (later id) leads
+  return all.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf() || b.id.localeCompare(a.id, 'en'));
 }
 
 /** All FAQ entries, or only those that name productId. Unknown product ids fail the build. */
@@ -21,6 +22,9 @@ export async function getFaqs(productId?: string) {
     for (const p of f.data.products) {
       if (!ids.has(p)) throw new Error(`FAQ "${f.id}" names unknown product "${p}"`);
     }
+  }
+  if (all.some((f) => f.id === 'available-now') && products.some((p) => p.data.stage === 'available')) {
+    throw new Error('FAQ "available-now" says nothing is on sale, but a product is available: update the FAQ');
   }
   const list = productId ? all.filter((f) => f.data.products.includes(productId)) : all;
   return list.sort(

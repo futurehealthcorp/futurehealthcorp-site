@@ -21,8 +21,8 @@ const entries = await Promise.all(items.map(async (item) => ({ item, Content: (a
     gap: 1rem; padding: 1rem 0; min-height: 44px; font-weight: 500; color: var(--ink);
   }
   .faq-item summary::-webkit-details-marker { display: none; }
-  .faq-item summary::after { content: '+'; color: var(--accent); font-weight: 600; flex: none; }
-  .faq-item[open] summary::after { content: '\2212'; }
+  .faq-item summary::after { content: '+'; content: '+' / ''; color: var(--accent); font-weight: 600; flex: none; }
+  .faq-item[open] summary::after { content: '\2212'; content: '\2212' / ''; }
   .answer { padding-bottom: 1.25rem; max-width: 40rem; }
   .answer :global(p) { margin: 0; color: var(--ink); }
   .answer :global(p + p) { margin-top: 0.75em; }
