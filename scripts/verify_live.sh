@@ -7,7 +7,7 @@ fail=0
 ok()  { echo "OK   $*"; }
 bad() { echo "FAIL $*"; fail=1; }
 
-for p in / /products/ /products/carefusion-ai/ /products/smart-bed/ /products/outdoor-monitoring/ /approach/ /contact/ /privacy/ /sitemap-index.xml /robots.txt; do
+for p in / /products/ /products/carefusion-ai/ /products/smart-bed/ /products/outdoor-monitoring/ /platform/ /about/ /faq/ /careers/ /journal/ /contact/ /privacy/ /sitemap-index.xml /robots.txt; do
   c=$(curl -s -o /dev/null -w '%{http_code}' "https://$D$p")
   [ "$c" = 200 ] && ok "$p 200" || bad "$p -> $c"
 done
@@ -28,5 +28,12 @@ exp=$(echo | openssl s_client -servername $D -connect $D:443 2>/dev/null | opens
 [ -n "$exp" ] && ok "certificate valid until $exp" || bad "certificate unreadable"
 
 curl -s "https://$D/" | grep -q "fully connected" && ok "new home page is live" || bad "home page is not the new build yet"
+
+curl -s "https://$D/approach/" | grep -q 'url=/about/#approach' && ok "/approach/ -> /about/#approach" || bad "/approach/ does not redirect to /about/#approach"
+
+# Live pages must carry no trace of the other site. Terms are read from the private file by check_unlinked.
+d=$(mktemp -d); trap 'rm -rf "$d"' EXIT
+for p in / /about/ /platform/ /faq/ /careers/ /contact/; do curl -s "https://$D$p" > "$d/$(echo "$p" | tr / _).html"; done
+python3 checks/check_unlinked.py "$d" >/dev/null && ok "live pages carry no traces" || bad "live pages carry traces (run check_unlinked on a saved copy)"
 
 exit $fail
