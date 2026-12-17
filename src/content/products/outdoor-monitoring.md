@@ -11,12 +11,27 @@ imageNote: illustrative
 
 ## The problem
 
-Most wearables are designed for the office and the gym. On a mountain trail, in the heat or over a twelve-hour day, people need devices that keep going and guidance they can act on.
+Most wearables are designed for the office and the gym. On a mountain trail, in the heat or over a twelve-hour day, it is easy to miss how tired you are getting, and hard to tell whether you have recovered enough to go again tomorrow.
 
 ## What we're building
 
-A smartwatch and a smart ring designed to work together to track heart rate, activity intensity and recovery, with durability and comfort as design constraints. The goal is clear, timely guidance rather than more charts.
+A smartwatch and a smart ring designed to work as a pair. The watch is for the day: activity, effort and guidance in the moment. The ring is for the night: sleep and recovery signals such as resting heart rate. Together they are designed to turn those signals into short, plain suggestions rather than more charts.
+
+## How it is designed to work
+
+1. **Track the day.** The watch follows heart rate, effort and time on the move, and is designed to keep working without a phone signal.
+2. **Read the night.** The ring follows sleep and resting heart rate, which are early signs of how well the body is recovering.
+3. **Combine.** The software brings both together, so advice reflects the whole picture rather than one device.
+4. **Suggest.** You get one clear suggestion at a time, such as slowing down, drinking water or taking a rest day, and you decide what to do with it.
+
+## Design goals
+
+- **Endurance first.** Battery life and durability are design constraints from the start, not features added later.
+- **Works offline.** Guidance is designed to work on the trail, out of signal range, and sync later.
+- **Few words, clear meaning.** One suggestion you can act on is worth more than a page of numbers.
+- **Comfortable for long days.** Weight, fit and materials are chosen for wearing all day and all night.
+- **General wellness only.** Insights are intended for general wellness, not for diagnosing or treating any condition.
 
 ## Where we are
 
-Outdoor Health Monitoring is in development. Insights are intended for general wellness, not for diagnosing or treating any condition.
+Outdoor Health Monitoring is in development. We are working on the pairing of the two devices and on how suggestions are worded and timed.
