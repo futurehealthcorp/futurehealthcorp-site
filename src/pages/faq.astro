@@ -5,12 +5,15 @@ import FaqList from '../components/FaqList.astro';
 import ContactBand from '../components/ContactBand.astro';
 import { getFaqs } from '../lib/content';
 import { FAQ_GROUPS, FAQ_GROUP_TITLES } from '../lib/faq';
+import { faqPageLd } from '../lib/seo';
 const faqs = await getFaqs();
 const groups = FAQ_GROUPS
   .map((g) => ({ g, title: FAQ_GROUP_TITLES[g], items: faqs.filter((f) => f.data.group === g) }))
   .filter((x) => x.items.length > 0);
+// Same order as on the page, so the structured data reads like the page.
+const ld = faqPageLd(groups.flatMap((g) => g.items).map((f) => ({ question: f.data.question, answer: f.body ?? '' })));
 ---
-<Base title="FAQ" description="Answers to common questions about Future Health products, data and early evaluation.">
+<Base title="FAQ" description="Answers to common questions about Future Health products, data and early evaluation." jsonLd={ld}>
   <section class="section">
     <div class="container">
       <p class="eyebrow">FAQ</p>

@@ -31,6 +31,13 @@ curl -s "https://$D/" | grep -q "fully connected" && ok "new home page is live" 
 
 curl -s "https://$D/approach/" | grep -q 'url=/about/#approach' && ok "/approach/ -> /about/#approach" || bad "/approach/ does not redirect to /about/#approach"
 
+# Search and sharing: feed, a share card, Search Console token on the home page.
+curl -s "https://$D/journal/rss.xml" | grep -q '<rss version="2.0"' && ok "/journal/rss.xml is a feed" || bad "/journal/rss.xml missing or not RSS"
+card=$(curl -s "https://$D/journal/" | grep -oE '/journal/[0-9][^/"]*/' | head -1)
+c=$(curl -s -o /dev/null -w '%{http_code}' "https://$D/og${card%/}.png")
+[ -n "$card" ] && [ "$c" = 200 ] && ok "share card /og${card%/}.png 200" || bad "share card for ${card:-(no note)} -> $c"
+curl -s "https://$D/" | grep -q 'name="google-site-verification"' && ok "Search Console token on home" || bad "Search Console token missing on home"
+
 # Live pages must carry no trace of the other site. Terms are read from the private file by check_unlinked.
 d=$(mktemp -d); trap 'rm -rf "$d"' EXIT
 for p in / /about/ /platform/ /faq/ /careers/ /contact/ /privacy/ /products/carefusion-ai/ /products/smart-bed/ /products/outdoor-monitoring/ /journal/; do curl -s "https://$D$p" > "$d/$(echo "$p" | tr / _).html"; done

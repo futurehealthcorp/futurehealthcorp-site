@@ -4,6 +4,7 @@ import Base from '../../layouts/Base.astro';
 import Heartline from '../../components/Heartline.astro';
 import ContactBand from '../../components/ContactBand.astro';
 import { getPublishedPosts } from '../../lib/content';
+import { articleLd, ogImageFor } from '../../lib/seo';
 
 type Post = CollectionEntry<'journal'>;
 export async function getStaticPaths() {
@@ -21,9 +22,13 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
 const words = post ? (post.body ?? '').split(/\s+/).filter(Boolean).length : 0;
 const minutes = Math.max(1, Math.round(words / 220));
 const Content = post ? (await render(post)).Content : null;
+const ogImage = post ? ogImageFor(post.id) : undefined;
+const ld = post && ogImage
+  ? articleLd({ title: post.data.title, summary: post.data.summary, date: post.data.date, path: `/journal/${post.id}/`, image: ogImage })
+  : undefined;
 ---
 {post && Content ? (
-  <Base title={post.data.title} description={post.data.summary} type="article">
+  <Base title={post.data.title} description={post.data.summary} type="article" ogImage={ogImage} published={post.data.date} jsonLd={ld}>
     <article class="section">
       <div class="container prose">
         <p class="eyebrow"><a href="/journal/">Journal</a></p>

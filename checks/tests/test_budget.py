@@ -83,3 +83,26 @@ def test_videos_over_media_total_fail(site):
     assert check(site, total_limit=10_000, file_limit=5_000,
                  media_total_limit=50_000, media_file_limit=40_000) == [
         "media total 60000 bytes > 50000"]
+
+
+def test_share_cards_do_not_count_as_page_weight(site):
+    for i in range(3):
+        _mk(site, f"og/journal/note-{i}.png", 60_000)
+    assert check(site, total_limit=10_000, file_limit=5_000) == []
+
+
+def test_oversized_share_card_fails(site):
+    _mk(site, "og/journal/note.png", 150_001)
+    assert check(site, total_limit=10_000, file_limit=5_000) == ["file /og/journal/note.png: 150001 bytes > 150000"]
+
+
+def test_png_elsewhere_under_og_counts_as_page_weight(site):
+    _mk(site, "og/other.png", 30_000)
+    problems = check(site, total_limit=10_000, file_limit=5_000)
+    assert "file /og/other.png: 30000 bytes > 5000" in problems
+    assert any(x.startswith("total ") for x in problems)
+
+
+def test_share_card_limit_is_not_loosened():
+    import check_budget
+    assert check_budget.SHARE_CARD_LIMIT == 150_000

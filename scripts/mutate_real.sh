@@ -150,6 +150,28 @@ fresh; sed -i '' 's#</main>#<p>All four product lines are in development.</p></m
 guard "$tmp/d/faq/index.html" "All four product lines" "structure: stale product-line count on FAQ"
 expect_fail "structure: stale product-line count on FAQ" "/faq/: says 'four product lines', site has 3 product pages" python3 checks/check_structure.py "$tmp/d"
 
+fresh; sed -i '' 's#"email":#"address":"Somewhere","email":#' "$tmp/d/index.html"
+guard "$tmp/d/index.html" '"address":"Somewhere"' "seo: address in home structured data"
+expect_fail "seo: address in home structured data" "/: structured data discloses 'address'" python3 checks/check_seo.py "$tmp/d"
+
+fresh; sed -i '' 's#</main>#<details class="faq-item" data-products=""><summary>Extra?</summary></details></main>#' "$tmp/d/faq/index.html"
+guard "$tmp/d/faq/index.html" '<summary>Extra?</summary>' "seo: FAQ item missing from FAQPage"
+expect_fail "seo: FAQ item missing from FAQPage" "/faq/: FAQPage lists 15 questions, page shows 16" python3 checks/check_seo.py "$tmp/d"
+
+fresh; card=$(ls "$tmp"/d/og/journal/*.png 2>/dev/null | head -1)
+test -n "$card" || { echo "MUTATION NOT APPLIED seo: share card missing"; exit 2; }
+nid=$(basename "$card" .png); rm "$card"
+expect_fail "seo: share card missing" "/journal/$nid/: og:image /og/journal/$nid.png missing from the build" python3 checks/check_seo.py "$tmp/d"
+
+fresh; python3 - "$tmp/d/journal/rss.xml" <<'PY2' || { echo "MUTATION NOT APPLIED seo: feed misses a note"; exit 2; }
+import re, sys
+p = sys.argv[1]; s = open(p, encoding="utf-8").read()
+new = re.sub(r'(?s)\s*<item>.*?</item>', '', s, count=1)
+if new == s: sys.exit(1)
+open(p, "w", encoding="utf-8").write(new)
+PY2
+expect_fail "seo: feed misses a note" "/journal/rss.xml: 2 items, /journal/ lists 3 notes" python3 checks/check_seo.py "$tmp/d"
+
 # Unlinked mutants read their terms from the private terms file, so no term is ever written into this repo.
 sites=$(cd .. && pwd)
 TERMS=${FH_UNLINKED_TERMS:-"$sites/private/fhc-unlinked-terms.txt"}
@@ -178,6 +200,7 @@ for c in check_wording check_links check_a11y check_budget check_unlinked; do
   python3 "checks/$c.py" "$tmp/d" >/dev/null 2>&1 || { echo "BASELINE FAILS $c"; status=1; }
 done
 python3 checks/check_structure.py "$tmp/d" --faq-dir src/content/faq >/dev/null 2>&1 || { echo "BASELINE FAILS check_structure"; status=1; }
+python3 checks/check_seo.py "$tmp/d" --og-manifest scripts/og-journal.json >/dev/null 2>&1 || { echo "BASELINE FAILS check_seo"; status=1; }
 
 [ $status -eq 0 ] && echo "OK mutations: all killed, baseline clean"
 exit $status
