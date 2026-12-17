@@ -217,3 +217,44 @@ def test_main_faq_dir_option(tmp_path, capsys):
 
 def test_main_faq_dir_without_value_is_usage_error(tmp_path, capsys):
     assert main([str(make(tmp_path)), "--faq-dir"]) == 2
+
+
+# Rule 5: a written-out count of product lines must match the product pages.
+
+def test_matching_product_line_count_passes(tmp_path):
+    make(tmp_path)
+    write(tmp_path, "about/index.html", page(FULL, "<p>Our one product line is in development.</p>"))
+    assert check(tmp_path) == []
+
+
+def test_stale_product_line_count_fails(tmp_path):
+    make(tmp_path)
+    write(tmp_path, "faq/index.html", page(FULL, "<p>All three product lines are in development.</p>"))
+    assert check(tmp_path) == ["/faq/: says 'three product lines', site has 1 product pages"]
+
+
+def test_digit_count_and_case_are_checked(tmp_path):
+    make(tmp_path)
+    write(tmp_path, "faq/index.html", page(FULL, "<p>Our 2 Product Lines</p>"))
+    assert check(tmp_path) == ["/faq/: says '2 Product Lines', site has 1 product pages"]
+
+
+def test_count_grows_with_product_pages(tmp_path):
+    make(tmp_path)
+    for pid in ("outdoor-monitoring", "carefusion-ai"):
+        write(tmp_path, f"products/{pid}/index.html", page(FULL))
+    write(tmp_path, "about/index.html", page(FULL, "<p>Three product lines share one foundation.</p>"))
+    assert check(tmp_path) == []
+
+
+def test_count_in_attribute_or_script_is_ignored(tmp_path):
+    make(tmp_path)
+    body = '<img alt="x" title="five product lines"><script>const s = "five product lines";</script>'
+    write(tmp_path, "about/index.html", page(FULL, body))
+    assert check(tmp_path) == []
+
+
+def test_unnumbered_product_lines_pass(tmp_path):
+    make(tmp_path)
+    write(tmp_path, "faq/index.html", page(FULL, "<p>Every product line is in development; our product lines share data.</p>"))
+    assert check(tmp_path) == []

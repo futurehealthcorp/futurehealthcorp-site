@@ -9,6 +9,8 @@
 3. The journal index (/journal/) lists its posts newest first, by <time datetime>.
 4. With --faq-dir DIR (the FAQ source folder), every /products/<id>/ page holds exactly as
    many FAQ items as there are FAQ files naming <id>, and /faq/ holds one per FAQ file.
+5. A count of product lines written out in visible text ("three product lines") must equal
+   the number of /products/<id>/ pages, so copy cannot go stale when a line is added.
 
     python3 checks/check_structure.py dist --faq-dir src/content/faq
 """
@@ -17,7 +19,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import content_pages, html_files, url_path  # noqa: E402
+from common import content_pages, html_files, url_path, visible_text  # noqa: E402
 
 BASE_NAV = ("/products/", "/platform/", "/about/", "/contact/")
 _NAV = re.compile(r"""(?is)<nav\b[^>]*\baria-label\s*=\s*["']Primary["'][^>]*>(.*?)</nav>""")
@@ -28,6 +30,14 @@ _PRODUCTS = re.compile(r"""(?is)\bdata-products\s*=\s*(?:"([^"]*)"|'([^']*)')"""
 _PRODUCT_PAGE = re.compile(r"^/products/([^/]+)/$")
 _POSTS = re.compile(r"""(?is)<ul\b[^>]*\bclass\s*=\s*["'][^"']*\bposts\b[^"']*["'][^>]*>(.*?)</ul>""")
 _DATETIME = re.compile(r"""(?is)<time\b[^>]*\bdatetime\s*=\s*["']([^"']+)["']""")
+_NUMBERS = ("one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
+            "eleven", "twelve")
+_LINE_COUNT = re.compile(r"(?i)\b(" + "|".join(_NUMBERS) + r"|\d+)\s+product\s+lines?\b")
+
+
+def _stated_count(word):
+    w = word.lower()
+    return int(w) if w.isdigit() else _NUMBERS.index(w) + 1
 
 
 def required_nav(root):
@@ -78,7 +88,9 @@ def check(root, faq_dir=None):
     root = Path(root)
     need = required_nav(root)
     problems = []
-    for f in content_pages(root):
+    pages = content_pages(root)
+    n_products = sum(1 for f in pages if _PRODUCT_PAGE.match(url_path(root, f)))
+    for f in pages:
         page = url_path(root, f)
         raw = f.read_text(encoding="utf-8")
         navs = _NAV.findall(raw)
@@ -87,6 +99,9 @@ def check(root, faq_dir=None):
         else:
             missing = {h for n in navs for h in need if h not in set(_HREF.findall(n))}
             problems += [f"{page}: primary nav missing {h}" for h in need if h in missing]
+        for c in _LINE_COUNT.finditer(visible_text(raw)):
+            if _stated_count(c.group(1)) != n_products:
+                problems.append(f"{page}: says '{c.group(0)}', site has {n_products} product pages")
         m = _PRODUCT_PAGE.match(page)
         if m:
             for listed in _faq_products(raw):
@@ -126,7 +141,7 @@ def main(argv):
         print(f"FAIL {p}")
     if problems:
         return 1
-    print(f"OK structure: {len(content_pages(root))} pages, nav, product FAQs and journal order")
+    print(f"OK structure: {len(content_pages(root))} pages, nav, product FAQs, journal order and product-line counts")
     return 0
 
 

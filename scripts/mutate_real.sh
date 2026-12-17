@@ -146,6 +146,10 @@ open(p, "w", encoding="utf-8").write(new)
 PY
 expect_fail "structure: smart-bed FAQ block removed" "/products/smart-bed/: 0 FAQ items, expected 3" python3 checks/check_structure.py "$tmp/d" --faq-dir src/content/faq
 
+fresh; sed -i '' 's#</main>#<p>All four product lines are in development.</p></main>#' "$tmp/d/faq/index.html"
+guard "$tmp/d/faq/index.html" "All four product lines" "structure: stale product-line count on FAQ"
+expect_fail "structure: stale product-line count on FAQ" "/faq/: says 'four product lines', site has 3 product pages" python3 checks/check_structure.py "$tmp/d"
+
 # Unlinked mutants read their terms from the private terms file, so no term is ever written into this repo.
 sites=$(cd .. && pwd)
 TERMS=${FH_UNLINKED_TERMS:-"$sites/private/fhc-unlinked-terms.txt"}
