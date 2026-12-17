@@ -7,6 +7,10 @@
    to /products/, /platform/, /about/ and /contact/, and to /journal/ once the journal exists.
 2. A FAQ item on a product page (<details ... data-products="a b">) must name that product.
 3. The journal index (/journal/) lists its posts newest first, by <time datetime>.
+4. With --faq-dir DIR (the FAQ source folder), every /products/<id>/ page holds exactly as
+   many FAQ items as there are FAQ files naming <id>, and /faq/ holds one per FAQ file.
+
+    python3 checks/check_structure.py dist --faq-dir src/content/faq
 """
 import re
 import sys
@@ -44,7 +48,33 @@ def _faq_products(raw):
     return out
 
 
-def check(root):
+_PRODUCTS_LINE = re.compile(r"(?m)^products:[ \t]*\[([^\]]*)\][ \t]*$")
+
+
+def faq_files(faq_dir):
+    """One list of product ids per *.md file in faq_dir (frontmatter `products: [a, b]`)."""
+    out = []
+    for f in sorted(Path(faq_dir).glob("*.md")):
+        m = _PRODUCTS_LINE.search(f.read_text(encoding="utf-8"))
+        out.append([x.strip() for x in m.group(1).split(",") if x.strip()] if m else [])
+    return out
+
+
+def _faq_count_problems(root, faq_dir):
+    files = faq_files(faq_dir)
+    found = {}
+    for f in content_pages(root):
+        page = url_path(root, f)
+        found[page] = len(_faq_products(f.read_text(encoding="utf-8")))
+    ids = {m.group(1) for page in found if (m := _PRODUCT_PAGE.match(page))}
+    ids |= {i for plist in files for i in plist}
+    expected = [(f"/products/{i}/", sum(i in plist for plist in files)) for i in sorted(ids)]
+    expected.append(("/faq/", len(files)))
+    return [f"{page}: {found.get(page, 0)} FAQ items, expected {n}"
+            for page, n in expected if found.get(page, 0) != n]
+
+
+def check(root, faq_dir=None):
     root = Path(root)
     need = required_nav(root)
     problems = []
@@ -69,18 +99,29 @@ def check(root):
                 problems.append(f"{page}: no dated posts")
             elif dates != sorted(dates, reverse=True):
                 problems.append(f"{page}: posts not newest first")
+    if faq_dir is not None:
+        problems += _faq_count_problems(root, faq_dir)
     return problems
 
 
 def main(argv):
+    argv = list(argv)
+    faq_dir = None
+    if "--faq-dir" in argv:
+        i = argv.index("--faq-dir")
+        if i + 1 >= len(argv):
+            print("usage: check_structure.py <dist-dir> [--faq-dir DIR]", file=sys.stderr)
+            return 2
+        faq_dir = argv[i + 1]
+        del argv[i:i + 2]
     if not argv:
-        print("usage: check_structure.py <dist-dir>", file=sys.stderr)
+        print("usage: check_structure.py <dist-dir> [--faq-dir DIR]", file=sys.stderr)
         return 2
     root = Path(argv[0])
     if not root.is_dir() or not html_files(root):
         print(f"FAIL no HTML files found in {root}")
         return 1
-    problems = check(root)
+    problems = check(root, faq_dir)
     for p in problems:
         print(f"FAIL {p}")
     if problems:

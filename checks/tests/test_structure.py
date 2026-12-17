@@ -139,3 +139,81 @@ def test_main_usage(capsys):
 def test_main_no_html(tmp_path, capsys):
     assert main([str(tmp_path)]) == 1
     assert "FAIL no HTML files found" in capsys.readouterr().out
+
+
+def faq_dir(tmp_path, **files):
+    """A temp FAQ source dir: name -> products flow list text, e.g. a="[smart-bed]"."""
+    d = tmp_path / "faq-src"
+    d.mkdir()
+    for name, plist in files.items():
+        (d / f"{name}.md").write_text(
+            f'---\nquestion: "Q?"\ngroup: products\nproducts: {plist}\norder: 1\n---\n\nAnswer.\n',
+            encoding="utf-8")
+    return d
+
+
+def faq_site(tmp_path, product_items, faq_items):
+    make(tmp_path, product_faq="smart-bed")
+    write(tmp_path, "products/smart-bed/index.html", page(FULL, faq("smart-bed") * product_items))
+    write(tmp_path, "faq/index.html", page(FULL, faq("smart-bed") * faq_items))
+    return tmp_path
+
+
+def test_faq_counts_match_passes(tmp_path):
+    d = faq_dir(tmp_path, a="[smart-bed]", b="[smart-bed]", c="[]")
+    site = tmp_path / "dist"
+    site.mkdir()
+    faq_site(site, 2, 3)
+    assert check(site, faq_dir=d) == []
+
+
+def test_product_page_missing_faq_items_fails(tmp_path):
+    d = faq_dir(tmp_path, a="[smart-bed]", b="[smart-bed]", c="[]")
+    site = tmp_path / "dist"
+    site.mkdir()
+    faq_site(site, 1, 3)
+    assert check(site, faq_dir=d) == ["/products/smart-bed/: 1 FAQ items, expected 2"]
+
+
+def test_product_page_gone_counts_as_zero(tmp_path):
+    d = faq_dir(tmp_path, a="[smart-bed, carefusion-ai]")
+    site = tmp_path / "dist"
+    site.mkdir()
+    faq_site(site, 1, 1)
+    assert check(site, faq_dir=d) == ["/products/carefusion-ai/: 0 FAQ items, expected 1"]
+
+
+def test_faq_page_with_wrong_count_fails(tmp_path):
+    d = faq_dir(tmp_path, a="[smart-bed]", c="[]")
+    site = tmp_path / "dist"
+    site.mkdir()
+    faq_site(site, 1, 1)
+    assert check(site, faq_dir=d) == ["/faq/: 1 FAQ items, expected 2"]
+
+
+def test_faq_page_missing_fails(tmp_path):
+    d = faq_dir(tmp_path, c="[]")
+    site = make(tmp_path / "dist")
+    assert check(site, faq_dir=d) == [
+        "/products/smart-bed/: 1 FAQ items, expected 0",
+        "/faq/: 0 FAQ items, expected 1",
+    ]
+
+
+def test_without_faq_dir_counts_are_not_checked(tmp_path):
+    assert check(faq_site(tmp_path, 5, 0)) == []
+
+
+def test_main_faq_dir_option(tmp_path, capsys):
+    d = faq_dir(tmp_path, a="[smart-bed]")
+    site = tmp_path / "dist"
+    site.mkdir()
+    faq_site(site, 1, 1)
+    assert main([str(site), "--faq-dir", str(d)]) == 0
+    faq_site(site, 0, 1)
+    assert main([str(site), "--faq-dir", str(d)]) == 1
+    assert "FAIL /products/smart-bed/: 0 FAQ items, expected 1" in capsys.readouterr().out
+
+
+def test_main_faq_dir_without_value_is_usage_error(tmp_path, capsys):
+    assert main([str(make(tmp_path)), "--faq-dir"]) == 2

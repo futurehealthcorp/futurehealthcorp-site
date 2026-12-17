@@ -33,7 +33,7 @@ curl -s "https://$D/approach/" | grep -q 'url=/about/#approach' && ok "/approach
 
 # Live pages must carry no trace of the other site. Terms are read from the private file by check_unlinked.
 d=$(mktemp -d); trap 'rm -rf "$d"' EXIT
-for p in / /about/ /platform/ /faq/ /careers/ /contact/; do curl -s "https://$D$p" > "$d/$(echo "$p" | tr / _).html"; done
+for p in / /about/ /platform/ /faq/ /careers/ /contact/ /privacy/ /products/carefusion-ai/ /products/smart-bed/ /products/outdoor-monitoring/ /journal/; do curl -s "https://$D$p" > "$d/$(echo "$p" | tr / _).html"; done
 python3 checks/check_unlinked.py "$d" >/dev/null && ok "live pages carry no traces" || bad "live pages carry traces (run check_unlinked on a saved copy)"
 
 exit $fail
