@@ -25,6 +25,13 @@ _DROP = re.compile(r"(?is)<(script|style|template)\b[^>]*>.*?</\1>")
 _CSS_URL = re.compile(r"""(?i)url\(\s*(?:"([^"]*)"|'([^']*)'|([^)\s]*))\s*\)""")
 _LOC = re.compile(r"(?is)<loc>\s*(.*?)\s*</loc>")
 _SCHEME = re.compile(r"^[a-z][a-z0-9+.-]*:", re.I)
+
+
+def _has_id(text, frag):
+    f = re.escape(frag)
+    return re.search(rf"""\sid\s*=\s*(?:"{f}"|'{f}'|{f}(?=[\s>]))""", text) is not None
+
+
 DEFAULT_REDIRECTS = Path(__file__).resolve().parents[1] / "redirects.json"
 
 
@@ -148,6 +155,11 @@ def check(root, redirects_file=DEFAULT_REDIRECTS):
             problems.append(f"{label}: redirects to {actual}, expected {new}")
         if not resolves(root, new):
             problems.append(f"{label}: redirect target {new} does not exist")
+        if "#" in new:
+            path, frag = new.split("#", 1)
+            target = root / path.strip("/") / "index.html"
+            if target.is_file() and not _has_id(target.read_text(encoding="utf-8"), frag):
+                problems.append(f"{label}: redirect anchor #{frag} missing on {path}")
     return sorted(set(problems))
 
 

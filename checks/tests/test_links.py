@@ -168,3 +168,32 @@ def test_file_path_without_slash_resolves(site, tmp_path):
 def test_srcset_extra_spaces(site, tmp_path):
     inject(site, '<img src="/a.svg" srcset=" /a.svg 1x ,  /b.svg 2x " alt="x">')
     assert run(site, tmp_path) == ["/: broken link /b.svg"]
+
+
+from conftest import REDIRECT_PAGE  # noqa: E402
+
+
+def _stub(site, old, target):
+    d = site / old.strip("/")
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "index.html").write_text(REDIRECT_PAGE.replace("/products/", target), encoding="utf-8")
+
+
+def test_redirect_anchor_missing_on_target_fails(site, tmp_path):
+    _stub(site, "/approach", "/products/#approach")
+    rd = write_redirects(tmp_path, {"/solutions": "/products/", "/approach": "/products/#approach"})
+    assert check(site, rd) == ["/approach/: redirect anchor #approach missing on /products/"]
+
+
+def test_redirect_anchor_present_passes(site, tmp_path):
+    _stub(site, "/approach", "/products/#approach")
+    inject(site, '<section id="approach"></section>', page="products/index.html")
+    rd = write_redirects(tmp_path, {"/solutions": "/products/", "/approach": "/products/#approach"})
+    assert check(site, rd) == []
+
+
+def test_redirect_anchor_needs_an_exact_id(site, tmp_path):
+    _stub(site, "/approach", "/products/#approach")
+    inject(site, '<section id="approach-old"></section><p>approach</p>', page="products/index.html")
+    rd = write_redirects(tmp_path, {"/solutions": "/products/", "/approach": "/products/#approach"})
+    assert check(site, rd) == ["/approach/: redirect anchor #approach missing on /products/"]
