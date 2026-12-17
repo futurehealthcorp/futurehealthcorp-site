@@ -106,6 +106,37 @@ fresh; test -s "$tmp/d/media/hero-1920.mp4" || { echo "MUTATION NOT APPLIED budg
 dd if=/dev/zero of="$tmp/d/media/hero-1920.mp4" bs=1000 count=2100 2>/dev/null
 expect_fail "budget: 2.1 MB hero video" "file /media/hero-1920.mp4" python3 checks/check_budget.py "$tmp/d"
 
+fresh; sed -i '' 's#</main>#<p>Our world-class platform</p></main>#' "$tmp/d/platform/index.html"
+guard "$tmp/d/platform/index.html" "Our world-class platform" "wording: hype on platform"
+expect_fail "wording: hype on platform" "hype claim" python3 checks/check_wording.py "$tmp/d"
+
+fresh; sed -i '' 's#</main>#<p>It detects heart disease early.</p></main>#' "$tmp/d/products/smart-bed/index.html"
+guard "$tmp/d/products/smart-bed/index.html" "It detects heart disease early." "wording: diagnostic claim on smart bed"
+expect_fail "wording: diagnostic claim on smart bed" "diagnostic claim" python3 checks/check_wording.py "$tmp/d"
+
+fresh; sed -i '' 's#id="approach"#id="approach-gone"#' "$tmp/d/about/index.html"
+guard "$tmp/d/about/index.html" 'id="approach-gone"' "links: about lost its approach anchor"
+expect_fail "links: about lost its approach anchor" "/approach/: redirect anchor #approach missing on /about/" python3 checks/check_links.py "$tmp/d"
+
+fresh; sed -i '' 's#href="/platform/"#href="/products/"#g' "$tmp/d/about/index.html"
+if grep -q 'href="/platform/"' "$tmp/d/about/index.html"; then echo "MUTATION NOT APPLIED structure: platform missing from nav"; exit 2; fi
+expect_fail "structure: platform missing from nav" "/about/: primary nav missing /platform/" python3 checks/check_structure.py "$tmp/d"
+
+fresh; sed -i '' 's#</main>#<details class="faq-item" data-products="outdoor-monitoring"><summary>Q</summary></details></main>#' "$tmp/d/products/smart-bed/index.html"
+guard "$tmp/d/products/smart-bed/index.html" 'data-products="outdoor-monitoring"' "structure: FAQ on the wrong product"
+expect_fail "structure: FAQ on the wrong product" "/products/smart-bed/: FAQ item for outdoor-monitoring" python3 checks/check_structure.py "$tmp/d"
+
+fresh; python3 - "$tmp/d/journal/index.html" <<'PY' || { echo "MUTATION NOT APPLIED structure: journal out of order"; exit 2; }
+import re, sys
+p = sys.argv[1]; s = open(p, encoding="utf-8").read()
+m = re.search(r'(?is)<ul\b[^>]*\bposts\b[^>]*>.*?</ul>', s)
+times = list(re.finditer(r'datetime="([^"]+)"', m.group(0))) if m else []
+if len(times) < 2: sys.exit(1)
+last = times[-1]; start = m.start() + last.start(1); end = m.start() + last.end(1)
+open(p, "w", encoding="utf-8").write(s[:start] + "2099-01-01" + s[end:])
+PY
+expect_fail "structure: journal out of order" "/journal/: posts not newest first" python3 checks/check_structure.py "$tmp/d"
+
 # Unlinked mutants read their terms from the private terms file, so no term is ever written into this repo.
 sites=$(cd .. && pwd)
 TERMS=${FH_UNLINKED_TERMS:-"$sites/private/fhc-unlinked-terms.txt"}
@@ -130,7 +161,7 @@ HIDE=1 expect_fail "unlinked: other site's form key in JS" "$key" python3 checks
 # Sanity: the unmutated copy must pass every check, otherwise "KILLED" means nothing.
 fresh
 # check_requests is skipped: run_checks.sh already ran it on this identical dist, and it is slow (browser).
-for c in check_wording check_links check_a11y check_budget check_unlinked; do
+for c in check_wording check_links check_a11y check_budget check_unlinked check_structure; do
   python3 "checks/$c.py" "$tmp/d" >/dev/null 2>&1 || { echo "BASELINE FAILS $c"; status=1; }
 done
 

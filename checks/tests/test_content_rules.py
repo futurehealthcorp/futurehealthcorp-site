@@ -1,0 +1,59 @@
+"""Content rules that only a real build can prove (slow: each test builds a temp copy)."""
+import re
+
+import pytest
+
+from test_product_schema import _build, _copy_project
+
+FAQ = "src/content/faq/hiring.md"
+
+
+@pytest.mark.slow
+def test_faq_with_unknown_field_fails_build(tmp_path):
+    site = _copy_project(tmp_path)
+    p = site / FAQ
+    t = p.read_text(encoding="utf-8")
+    assert "\norder:" in t
+    p.write_text(t.replace("\norder:", "\nprority: 1\norder:", 1), encoding="utf-8")
+    r = _build(site)
+    assert r.returncode != 0, "an unknown FAQ field must fail the build"
+    assert "prority" in r.stdout + r.stderr
+
+
+@pytest.mark.slow
+def test_faq_naming_unknown_product_fails_build(tmp_path):
+    site = _copy_project(tmp_path)
+    p = site / FAQ
+    t = p.read_text(encoding="utf-8")
+    assert "\nproducts: []\n" in t
+    p.write_text(t.replace("\nproducts: []\n", "\nproducts: [smart-sofa]\n", 1), encoding="utf-8")
+    r = _build(site)
+    assert r.returncode != 0
+    assert 'unknown product "smart-sofa"' in r.stdout + r.stderr
+
+
+@pytest.mark.slow
+def test_journal_post_without_date_fails_build(tmp_path):
+    site = _copy_project(tmp_path)
+    post = sorted((site / "src/content/journal").glob("2026-12-16-*.md"))[0]
+    t = post.read_text(encoding="utf-8")
+    mutated = re.sub(r"(?m)^date:.*\n", "", t, count=1)
+    assert mutated != t
+    post.write_text(mutated, encoding="utf-8")
+    r = _build(site)
+    assert r.returncode != 0, "a post without a date must fail the build"
+    assert "date" in r.stdout + r.stderr
+
+
+@pytest.mark.slow
+def test_no_published_posts_hides_journal(tmp_path):
+    site = _copy_project(tmp_path)
+    for md in (site / "src/content/journal").glob("*.md"):
+        t = md.read_text(encoding="utf-8")
+        if "\ndraft: true" not in t:
+            md.write_text(t.replace("---\n", "---\ndraft: true\n", 1), encoding="utf-8")
+    r = _build(site)
+    assert r.returncode == 0, (r.stdout + r.stderr)[-2000:]
+    home = (site / "dist" / "index.html").read_text(encoding="utf-8")
+    assert 'href="/journal/"' not in home
+    assert not (site / "dist" / "journal").exists()
