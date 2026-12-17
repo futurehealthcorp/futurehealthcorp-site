@@ -1,6 +1,6 @@
 ---
 title: A draft, not a decision
-date: 2026-12-16
+date: 2026-12-17
 summary: Documentation tools can give clinicians time back, but only if the clinician stays the author of the record. Here is how we design for that.
 ---
 

@@ -1,6 +1,6 @@
 ---
 title: Designing for the night shift
-date: 2026-12-16
+date: 2026-12-17
 summary: In wards and care homes, an alert that fires too often does as much harm as one that never fires. What that means for how we design the Smart Bed.
 ---
 

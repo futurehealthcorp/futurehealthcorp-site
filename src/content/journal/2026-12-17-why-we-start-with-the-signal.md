@@ -1,6 +1,6 @@
 ---
 title: Why we start with the signal
-date: 2026-12-16
+date: 2026-12-17
 summary: Better models cannot recover information the hardware never measured. That is why every product we build starts with the sensor and the room it works in.
 ---
 

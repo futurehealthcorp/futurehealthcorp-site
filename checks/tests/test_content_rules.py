@@ -35,7 +35,10 @@ def test_faq_naming_unknown_product_fails_build(tmp_path):
 @pytest.mark.slow
 def test_journal_post_without_date_fails_build(tmp_path):
     site = _copy_project(tmp_path)
-    post = sorted((site / "src/content/journal").glob("2026-12-16-*.md"))[0]
+    posts = [p for p in sorted((site / "src/content/journal").glob("*.md"))
+             if "\ndraft: true" not in p.read_text(encoding="utf-8")]
+    assert posts, "fixture needs a published post"
+    post = posts[0]
     t = post.read_text(encoding="utf-8")
     mutated = re.sub(r"(?m)^date:.*\n", "", t, count=1)
     assert mutated != t
