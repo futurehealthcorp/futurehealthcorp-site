@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import attribute_text, html_files, url_path, visible_text  # noqa: E402
+from common import attribute_text, html_files, redirect_target, url_path, visible_text  # noqa: E402
 
 # Separator allowed between words: whitespace, hyphen, soft hyphen,
 # zero-width space, and the Unicode dashes U+2010-U+2015.
@@ -43,15 +43,29 @@ RULES = [
         r"(?:\+\d{1,3}[\s.-]?)?\(?\b\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}\b"
         r"|\+\d[\d\s().\-]{7,}\d"
         r"|\btel:\S", re.I)),  # any tel: link, whatever the number format
+    ("hype claim", re.compile(
+        rf"\bworld{SEP}*class\b|\bbest{SEP}*in{SEP}*class\b|\bcutting{SEP}*edge\b"
+        rf"|\bstate{SEP}*of{SEP}*the{SEP}*art\b|\brevolution(?:ary|i[sz]\w*)\b|\bbreakthrough\w*"
+        rf"|\bgame{SEP}*chang\w*|\bguarantee[ds]?\b|\benterprise{SEP}*grade\b"
+        rf"|\b(?:industry|market){SEP}*leading\b|\bunparalleled\b", re.I)),
+    ("diagnostic claim", re.compile(
+        r"\b(?:diagnoses|detects|predicts)\s+(?:\w+\s+){0,2}"
+        r"(?:diseases?|conditions?|illness(?:es)?|infections?)\b", re.I)),
 ]
+
+# Legacy redirect stubs echo the old URL in their body; those URLs cannot change.
+CONTENT_ONLY = {"hype claim"}
 
 
 def scan(root):
     found = []
     for f in html_files(root):
         raw = f.read_text(encoding="utf-8")
+        stub = redirect_target(raw) is not None
         text = visible_text(raw) + " " + attribute_text(raw)
         for name, rx in RULES:
+            if stub and name in CONTENT_ONLY:
+                continue
             if rx.search(text):
                 found.append((url_path(root, f), name))
     return found

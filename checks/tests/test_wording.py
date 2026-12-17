@@ -23,6 +23,7 @@ CL, FDA, RANK, STAR, ADDR, PHONE, COMP = (
     "clinical-grade claim", "FDA claim", "ranking claim", "star rating",
     "old address", "phone number", "compliance claim",
 )
+HYPE, DIAG = "hype claim", "diagnostic claim"
 
 POSITIVE = [
     ("<p>Our clinical-grade sensors</p>", CL),
@@ -76,6 +77,24 @@ POSITIVE = [
     ('<a href="/x/" title="No. 1 choice">x</a>', RANK),
     ('<a href="tel:+15550100199">Call us</a>', PHONE),
     ('<script type="application/ld+json">{"telephone": "+1 555 010 0199"}</script>', PHONE),
+    ("<p>world-class sensing</p>", HYPE),
+    ("<p>World class team</p>", HYPE),
+    ("<p>best-in-class</p>", HYPE),
+    ("<p>cutting-edge AI</p>", HYPE),
+    ("<p>state-of-the-art models</p>", HYPE),
+    ("<p>a revolutionary device</p>", HYPE),
+    ("<p>revolutionizing care</p>", HYPE),
+    ("<p>revolutionising care</p>", HYPE),
+    ("<p>a breakthrough in sleep</p>", HYPE),
+    ("<p>game-changing</p>", HYPE),
+    ("<p>guaranteed results</p>", HYPE),
+    ("<p>enterprise-grade</p>", HYPE),
+    ("<p>industry-leading</p>", HYPE),
+    ("<p>unparalleled accuracy</p>", HYPE),
+    ("<p>It detects heart disease early</p>", DIAG),
+    ("<p>predicts chronic conditions</p>", DIAG),
+    ("<p>diagnoses sleep apnoea conditions</p>", DIAG),
+    ("<p>detects infections</p>", DIAG),
 ]
 
 
@@ -94,6 +113,9 @@ def test_every_rule_has_a_positive_case():
     "version 1.2.3", "#1,000 units", "Section 1", "In development",
     "Designed for clinical settings", "ISO 8601 dates",
     "Released 1/5/2026", "Step 3/5 done", "Tel: call us",
+    "Not designed to diagnose or treat any condition",
+    "It suggests a diagnosis code", "Leading to fewer rounds", "A leading cause of falls",
+    "State of the ward at night", "Detects movement and pressure changes",
 ])
 def test_innocent_text_does_not_fire(site, fragment):
     inject(site, f"<p>{fragment}</p>")
@@ -132,3 +154,13 @@ def test_main_fails_on_missing_path(tmp_path, capsys):
 def test_main_fails_on_dir_without_html(tmp_path, capsys):
     assert main([str(tmp_path)]) == 1
     assert "FAIL no HTML files found" in capsys.readouterr().out
+
+
+def test_hype_in_a_redirect_stub_url_is_ignored(site):
+    inject(site, "<code>/revolutionizing-health/</code>", page="solutions/index.html")
+    assert scan(site) == []
+
+
+def test_hype_on_a_content_page_is_caught(site):
+    inject(site, "<code>/revolutionizing-health/</code>")
+    assert scan(site) == [("/", "hype claim")]
