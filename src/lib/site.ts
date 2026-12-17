@@ -3,7 +3,7 @@ export const SITE = {
   url: 'https://futurehealthcorp.com',
   description:
     'Future Health builds sensing hardware and AI software that turn everyday physiological signals into care people can act on.',
-  email: 'stephanie.silva@futurehealthcorp.com',
+  email: 'info@futurehealthcorp.com',
   careersEmail: 'careers@futurehealthcorp.com',
   // Public Web3Forms access key (it is visible in page source by design).
   formKey: '94c288a3-a6e8-48ce-8173-0b4379ef2493',

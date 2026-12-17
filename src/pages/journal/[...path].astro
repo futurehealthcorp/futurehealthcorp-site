@@ -26,8 +26,9 @@ const Content = post ? (await render(post)).Content : null;
   <Base title={post.data.title} description={post.data.summary} type="article">
     <article class="section">
       <div class="container prose">
-        <p class="eyebrow"><a href="/journal/">Journal</a> &middot; <time datetime={iso(post.data.date)}>{fmt.format(post.data.date)}</time> &middot; {minutes} min read</p>
+        <p class="eyebrow"><a href="/journal/">Journal</a></p>
         <h1 class="page-title">{post.data.title}</h1>
+        <p class="meta"><time datetime={iso(post.data.date)}>{fmt.format(post.data.date)}</time><span aria-hidden="true"> &middot; </span><span>{minutes} min read</span></p>
         <p class="lede">{post.data.summary}</p>
         <Heartline variant="divider" />
         <Content />
@@ -54,6 +55,8 @@ const Content = post ? (await render(post)).Content : null;
 
 <style>
   .eyebrow a { color: inherit; text-decoration: none; }
+  .meta { margin-top: 0.75rem; font-size: var(--fs-small); color: var(--muted); }
+  .meta span { white-space: nowrap; }
   .posts { list-style: none; padding: 0; margin: 2rem 0 0; }
   .posts li { display: grid; grid-template-columns: 1fr; gap: 1rem; padding: 1rem 0; border-top: 1px solid var(--line); }
   @media (min-width: 600px) { .posts li { grid-template-columns: 9rem 1fr; } }
