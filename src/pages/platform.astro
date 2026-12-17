@@ -1,0 +1,71 @@
+---
+import Base from '../layouts/Base.astro';
+import Heartline from '../components/Heartline.astro';
+import LayerDiagram from '../components/LayerDiagram.astro';
+import ContactBand from '../components/ContactBand.astro';
+import { getProducts } from '../lib/content';
+import { countWord } from '../lib/format';
+const layers = [
+  { title: 'Sense', text: 'Hardware designed for the setting it works in: microphones arranged for the acoustics of an exam room, sensors built into a bed frame, a watch and ring made for long days outside. No model can recover information the hardware never measured.' },
+  { title: 'Signal', text: 'Raw readings are cleaned and checked. Our aim is that every reading carries a measure of its own quality, so that a weak signal is treated as weak rather than passed on as fact.' },
+  { title: 'Understand', text: 'Models turn clean signals into something a person can use quickly: a draft clinical note, a sleep trend, a timely prompt. Each output is designed to show what it was based on.' },
+  { title: 'Act', text: "The output goes to the person who decides: the clinician, the nurse, the wearer. Nothing we build is meant to act on a person's behalf without them." },
+];
+const across = [
+  { title: 'Privacy and access', text: 'Data is collected for a stated purpose, kept only as long as that purpose needs, and seen only by the people it is collected for.' },
+  { title: 'Measured, not assumed', text: 'Our aim is to compare readings against reference devices, be open about where they fall short, and describe each product by the stage it has actually reached.' },
+  { title: 'Fits existing systems', text: 'Connecting to health records, nurse-call and care-record systems is a design goal, so that results reach people where they already work.' },
+];
+const products = await getProducts();
+---
+<Base title="Platform" description="The shared foundation behind Future Health products: sense, signal, understand, act.">
+  <section class="section">
+    <div class="container">
+      <p class="eyebrow">Platform</p>
+      <h1 class="page-title">One foundation, three settings.</h1>
+      <p class="lede">CareFusion AI, the Smart Bed and our outdoor devices are built on the same foundation: four layers that take a raw signal to a decision a person can make. What follows describes the design.</p>
+      <Heartline variant="divider" />
+      <div class="split">
+        <LayerDiagram layers={layers} label="Four layers, from the hardware up: Sense, Signal, Understand, Act. Each layer passes its output to the one above, and the last step is always a person's decision." />
+        <ol class="list">
+          {layers.map((x, i) => (
+            <li><span class="num">{String(i + 1).padStart(2, '0')}</span><div><h2>{x.title}</h2><p>{x.text}</p></div></li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  </section>
+  <section class="section section--surface">
+    <div class="container">
+      <h2>Across every layer.</h2>
+      <div class="grid-3 spaced">{across.map((x) => <div><h3>{x.title}</h3><p>{x.text}</p></div>)}</div>
+    </div>
+  </section>
+  <section class="section">
+    <div class="container">
+      <h2>One foundation, {countWord(products.length).toLowerCase()} products.</h2>
+      <ul class="products spaced">
+        {products.map((p) => (
+          <li><a href={`/products/${p.id}/`}>{p.data.name}</a><p>{p.data.tagline}</p></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+  <ContactBand slot="before-footer" />
+</Base>
+
+<style>
+  .split { display: grid; gap: 2.5rem; margin-top: 1.5rem; }
+  @media (min-width: 1024px) { .split { grid-template-columns: 1fr 1.3fr; align-items: start; gap: 4rem; } }
+  .list { list-style: none; padding: 0; margin: 0; }
+  .list li { display: grid; grid-template-columns: 3rem 1fr; gap: 1rem; padding: 1.25rem 0; border-top: 1px solid var(--line); }
+  .list li:first-child { border-top: 0; padding-top: 0; }
+  .list h2 { font-size: 1.375rem; }
+  .list p { max-width: 36rem; }
+  .num { font-variant-numeric: tabular-nums; color: var(--accent); font-size: var(--fs-small); padding-top: 0.35rem; }
+  h3 { color: var(--ink); }
+  .products { list-style: none; padding: 0; }
+  .products li { padding: 1rem 0; border-top: 1px solid var(--line); }
+  .products a { font-weight: 600; text-decoration: none; }
+  .products p { margin-top: 0.25rem; }
+</style>

@@ -1,0 +1,34 @@
+---
+// Four stacked layers, drawn bottom-up with an arrow. The text alternative is the
+// aria-label; the page also lists every layer in full below the diagram.
+interface Layer { title: string; text: string }
+interface Props { layers: Layer[]; label: string }
+const { layers, label } = Astro.props;
+const top = layers.map((l, i) => ({ ...l, n: String(i + 1).padStart(2, '0') })).reverse();
+---
+<figure class="layers" role="img" aria-label={label}>
+  <div class="stack" aria-hidden="true">
+    {top.map((l, i) => (
+      <div class:list={['layer', { 'layer--top': i === 0 }]}>
+        <span class="num">{l.n}</span><span class="name">{l.title}</span>
+      </div>
+    ))}
+  </div>
+</figure>
+
+<style>
+  .layers { margin: 0; }
+  .stack { position: relative; display: flex; flex-direction: column; gap: 0.75rem; padding-left: 2rem; }
+  .stack::before { content: ''; position: absolute; left: 0.6rem; top: 0.6rem; bottom: 0.5rem; border-left: 2px solid var(--signal); }
+  .stack::after {
+    content: ''; position: absolute; left: calc(0.6rem - 5px); top: 0;
+    border: 6px solid transparent; border-top: 0; border-bottom: 10px solid var(--signal);
+  }
+  .layer {
+    display: flex; align-items: baseline; gap: 1rem; padding: 1rem 1.25rem;
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  }
+  .layer--top { border-color: var(--signal); background: color-mix(in srgb, var(--signal) 10%, var(--surface)); }
+  .num { color: var(--accent); font-size: var(--fs-small); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .name { color: var(--ink); font-weight: 600; }
+</style>
