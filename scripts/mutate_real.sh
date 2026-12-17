@@ -95,10 +95,30 @@ fresh; test -s "$tmp/d/media/hero-1920.mp4" || { echo "MUTATION NOT APPLIED budg
 dd if=/dev/zero of="$tmp/d/media/hero-1920.mp4" bs=1000 count=2100 2>/dev/null
 expect_fail "budget: 2.1 MB hero video" "file /media/hero-1920.mp4" python3 checks/check_budget.py "$tmp/d"
 
+# Unlinked mutants read their terms from the private terms file, so no term is ever written into this repo.
+sites=$(cd .. && pwd)
+TERMS=${FH_UNLINKED_TERMS:-"$sites/private/fhc-unlinked-terms.txt"}
+test -s "$TERMS" || { echo "MUTATION NOT APPLIED unlinked: terms file missing"; exit 2; }
+name=$(grep -v -e '^#' -e '^re:' -e '^$' "$TERMS" | head -1)           # first phrase
+key=$(grep -E '^[0-9a-f]{8}-[0-9a-f]{4}-' "$TERMS" | head -1)         # the other site's form key
+{ test -n "$name" && test -n "$key"; } || { echo "MUTATION NOT APPLIED unlinked: terms file lacks a phrase or a key"; exit 2; }
+fresh; python3 - "$tmp/d/contact/index.html" "$name" <<'PY'
+import sys; p, t = sys.argv[1], sys.argv[2].title()
+s = open(p, encoding="utf-8").read(); open(p, "w", encoding="utf-8").write(s.replace("</main>", f"<p>Part of the {t} family</p></main>", 1))
+PY
+grep -qiF -- "$name" "$tmp/d/contact/index.html" || { echo "MUTATION NOT APPLIED unlinked: other site named on contact"; exit 2; }
+expect_fail "unlinked: other site named on contact" "/contact/index.html: $name" python3 checks/check_unlinked.py "$tmp/d"
+
+fresh; js=$(ls "$tmp"/d/_astro/*.js 2>/dev/null | head -1)
+if [ -z "$js" ]; then js="$tmp/d/_astro/extra.js"; mkdir -p "$tmp/d/_astro"; fi
+printf '\nconst k="%s";\n' "$key" >> "$js"
+grep -qF -- "$key" "$js" || { echo "MUTATION NOT APPLIED unlinked: other site's form key in JS"; exit 2; }
+expect_fail "unlinked: other site's form key in JS" "$key" python3 checks/check_unlinked.py "$tmp/d"
+
 # Sanity: the unmutated copy must pass every check, otherwise "KILLED" means nothing.
 fresh
 # check_requests is skipped: run_checks.sh already ran it on this identical dist, and it is slow (browser).
-for c in check_wording check_links check_a11y check_budget; do
+for c in check_wording check_links check_a11y check_budget check_unlinked; do
   python3 "checks/$c.py" "$tmp/d" >/dev/null 2>&1 || { echo "BASELINE FAILS $c"; status=1; }
 done
 
