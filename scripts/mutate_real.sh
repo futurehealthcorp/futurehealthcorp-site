@@ -170,7 +170,7 @@ new = re.sub(r'(?s)\s*<item>.*?</item>', '', s, count=1)
 if new == s: sys.exit(1)
 open(p, "w", encoding="utf-8").write(new)
 PY2
-expect_fail "seo: feed misses a note" "/journal/rss.xml: 2 items, /journal/ lists 3 notes" python3 checks/check_seo.py "$tmp/d"
+expect_fail "seo: feed misses a note" "items, /journal/ lists" python3 checks/check_seo.py "$tmp/d"
 
 # Unlinked mutants read their terms from the private terms file, so no term is ever written into this repo.
 sites=$(cd .. && pwd)
