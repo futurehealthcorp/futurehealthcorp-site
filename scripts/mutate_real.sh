@@ -172,6 +172,41 @@ open(p, "w", encoding="utf-8").write(new)
 PY2
 expect_fail "seo: feed misses a note" "items, /journal/ lists" python3 checks/check_seo.py "$tmp/d"
 
+fresh; python3 - "$tmp/d/products/smart-bed/index.html" <<'PY' || { echo "MUTATION NOT APPLIED structure: product journal list misses a note"; exit 2; }
+import re, sys
+p = sys.argv[1]; s = open(p, encoding="utf-8").read()
+m = re.search(r'(?is)<section\b[^>]*\bid="journal"[^>]*>.*?</section>', s)
+if not m: sys.exit(1)
+block = re.sub(r'(?is)<li\b[^>]*>.*?</li>', '', m.group(0), count=1)
+if block == m.group(0): sys.exit(1)
+open(p, "w", encoding="utf-8").write(s[:m.start()] + block + s[m.end():])
+PY
+expect_fail "structure: product journal list misses a note" "/products/smart-bed/: From the journal lists" python3 checks/check_structure.py "$tmp/d"
+
+fresh; f="$tmp/d/journal/2026-12-17-why-we-start-with-the-signal/index.html"
+guard "$f" 'class="newer"' "structure: newer and older swapped"
+guard "$f" 'class="older"' "structure: newer and older swapped"
+sed -i '' 's#class="newer"#class="TMPX"#; s#class="older"#class="newer"#; s#class="TMPX"#class="older"#' "$f"
+expect_fail "structure: newer and older swapped" "/journal/2026-12-17-why-we-start-with-the-signal/: newer link" python3 checks/check_structure.py "$tmp/d"
+
+fresh; python3 - "$tmp/d/journal/index.html" <<'PY' || { echo "MUTATION NOT APPLIED seo: journal lost its RSS link"; exit 2; }
+import re, sys
+p = sys.argv[1]; s = open(p, encoding="utf-8").read()
+new, n = re.subn(r'(?is)(<a\b[^>]*\bhref=")/journal/rss\.xml(")', r'\1/journal/\2', s)
+if n == 0: sys.exit(1)
+open(p, "w", encoding="utf-8").write(new)
+PY
+expect_fail "seo: journal lost its RSS link" "/journal/: no visible link to /journal/rss.xml" python3 checks/check_seo.py "$tmp/d"
+
+fresh; python3 - "$tmp/d/journal/2026-12-18-one-sentence-not-a-dashboard/index.html" <<'PY' || { echo "MUTATION NOT APPLIED a11y: article diagram without label"; exit 2; }
+import re, sys
+p = sys.argv[1]; s = open(p, encoding="utf-8").read()
+new, n = re.subn(r'(?is)(<div\b[^>]*\brole="img"[^>]*?)\s+aria-label="[^"]*"', r'\1', s, count=1)
+if n == 0: sys.exit(1)
+open(p, "w", encoding="utf-8").write(new)
+PY
+expect_fail "a11y: article diagram without label" "<div role=img> without aria-label" python3 checks/check_a11y.py "$tmp/d"
+
 # Unlinked mutants read their terms from the private terms file, so no term is ever written into this repo.
 sites=$(cd .. && pwd)
 TERMS=${FH_UNLINKED_TERMS:-"$sites/private/fhc-unlinked-terms.txt"}
