@@ -11,10 +11,15 @@ must be at least 24x24 px (WCAG 2.5.8), except inline links inside running text 
 controls hidden from people (aria-hidden or tabindex=-1, e.g. a spam honeypot); and no
 visible text may be smaller than 12 px.
 
+Every photo served from /_astro/ with a non-empty alt must say what it is: it sits inside an
+element with data-image-note="design-render|illustrative" (the visible label), or it is a
+Markdown image whose paragraph is followed directly by an italic caption paragraph.
+
     python3 checks/check_a11y.py dist
 """
 import re
 import sys
+from html.parser import HTMLParser
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
@@ -45,6 +50,40 @@ _LABEL = re.compile(r"""(?<![\w-])aria-label\s*=\s*(?:"[^"]+"|'[^']+')""", re.I)
 _HTML = re.compile(r"<html\b[^>]*>", re.I)
 # autoplay as an attribute name (preceded by whitespace), not data-autoplay or a value
 _VIDEO_AUTOPLAY = re.compile(r"<video\b[^>]*(?<=\s)autoplay(?=[\s=>/])[^>]*>", re.I)
+IMAGE_NOTES = {"design-render", "illustrative"}
+_VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
+_CAPTIONED = re.compile(r"""(?is)<p>\s*<img\b[^>]*\bsrc\s*=\s*["']([^"']+)["'][^>]*>\s*</p>\s*<p>\s*<em>[^<]+</em>\s*</p>""")
+
+
+class _Photos(HTMLParser):
+    """Collects /_astro/ images with alt text that are not inside a labelled element."""
+
+    def __init__(self, captioned):
+        super().__init__()
+        self.stack, self.captioned, self.unlabelled = [], captioned, []
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if tag == "img":
+            src, alt = a.get("src") or "", (a.get("alt") or "").strip()
+            labelled = any(note in IMAGE_NOTES for _, note in self.stack)
+            if src.startswith("/_astro/") and alt and not labelled and src not in self.captioned:
+                self.unlabelled.append(src.rsplit("/", 1)[-1])
+            return
+        if tag not in _VOID:
+            self.stack.append((tag, a.get("data-image-note")))
+
+    def handle_endtag(self, tag):
+        for i in range(len(self.stack) - 1, -1, -1):
+            if self.stack[i][0] == tag:
+                del self.stack[i:]
+                break
+
+
+def unlabelled_photos(raw):
+    p = _Photos(set(_CAPTIONED.findall(raw)))
+    p.feed(raw)
+    return p.unlabelled
 
 
 def static_problems(root):
@@ -59,6 +98,7 @@ def static_problems(root):
         for m in _ROLE_IMG.finditer(text):
             if not _LABEL.search(m.group(0)):
                 out.append(f"{page}: <{m.group(1).lower()} role=img> without aria-label")
+        out += [f"{page}: image {name} has no image-note label" for name in unlabelled_photos(raw)]
         if _VIDEO_AUTOPLAY.search(text):
             out.append(f"{page}: <video autoplay> ignores reduced motion")
         m = _HTML.search(raw)

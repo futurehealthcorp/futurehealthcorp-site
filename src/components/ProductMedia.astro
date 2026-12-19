@@ -7,7 +7,7 @@ const { image, imageAlt, imageNote } = Astro.props;
 // Portrait sources get a 4:5 frame, landscape ones keep 4:3, so neither is cropped hard.
 const portrait = image.height > image.width;
 ---
-<figure class:list={['media', { 'media--portrait': portrait }]}>
+<figure class:list={['media', { 'media--portrait': portrait }]} data-image-note={imageNote}>
   <div class="frame">
     <Image src={image} alt={imageAlt} widths={[640, 1080, 1440]} sizes="(min-width: 1024px) 34rem, 100vw" />
   </div>

@@ -179,3 +179,33 @@ def test_tiny_text_is_caught(site):
 def test_twelve_pixel_text_passes(site):
     inject(site, '<span style="font-size:12px">Design render</span>')
     assert size_problems(site) == []
+
+
+def test_labelled_photo_passes(site):
+    inject(site, '<figure data-image-note="illustrative"><img src="/_astro/room.abc.webp" alt="A quiet room"></figure>')
+    assert static_problems(site) == []
+
+
+def test_photo_without_label_is_caught(site):
+    inject(site, '<div><img src="/_astro/room.abc.webp" alt="A quiet room"></div>')
+    assert static_problems(site) == ["/: image room.abc.webp has no image-note label"]
+
+
+def test_unknown_label_value_is_caught(site):
+    inject(site, '<figure data-image-note="photo"><img src="/_astro/room.abc.webp" alt="A quiet room"></figure>')
+    assert static_problems(site) == ["/: image room.abc.webp has no image-note label"]
+
+
+def test_decorative_photo_is_exempt(site):
+    inject(site, '<img src="/_astro/room.abc.webp" alt="">')
+    assert static_problems(site) == []
+
+
+def test_markdown_image_with_italic_caption_passes(site):
+    inject(site, '<p><img src="/_astro/drawing.abc.webp" alt="Line drawing"></p>\n<p><em>Design drawing.</em></p>')
+    assert static_problems(site) == []
+
+
+def test_markdown_image_without_caption_is_caught(site):
+    inject(site, '<p><img src="/_astro/drawing.abc.webp" alt="Line drawing"></p><p>Next paragraph.</p>')
+    assert static_problems(site) == ["/: image drawing.abc.webp has no image-note label"]
