@@ -2,6 +2,7 @@
 title: One sentence, not a dashboard
 date: 2026-12-18
 summary: On a long day outside, attention is the scarcest thing you carry. Why our outdoor devices are designed to offer one plain suggestion instead of another screen of charts.
+products: [outdoor-monitoring]
 ---
 
 Picture the middle of a long day on a mountain trail. The climb has been steady since morning, the sun is higher than you planned for, and the next stretch is exposed. You feel fine. Or you think you do. Tiredness on a day like this rarely announces itself. It builds slowly, hidden by the effort of the moment, and by the time it is obvious the easy options have often gone: the shade is behind you, the descent is still ahead, and turning back is a longer walk than it was an hour ago.

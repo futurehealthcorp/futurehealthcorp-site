@@ -30,6 +30,7 @@ const journal = defineCollection({
     date: z.coerce.date(),
     summary: z.string().min(1),
     draft: z.boolean().default(false),
+    products: z.array(z.string().min(1)).default([]),
   }),
 });
 

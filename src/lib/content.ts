@@ -8,9 +8,23 @@ export async function getProducts() {
 }
 
 export async function getPublishedPosts() {
-  const all = await getCollection('journal', (e) => !e.data.draft);
+  const [all, products] = await Promise.all([
+    getCollection('journal', (e) => !e.data.draft),
+    getCollection('products'),
+  ]);
+  const ids = new Set(products.map((p) => p.id));
+  for (const post of all) {
+    for (const p of post.data.products) {
+      if (!ids.has(p)) throw new Error(`Journal note "${post.id}" names unknown product "${p}"`);
+    }
+  }
   // same-day posts: reverse id order, so the newest-written (later id) leads
   return all.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf() || b.id.localeCompare(a.id, 'en'));
+}
+
+/** Published notes that name productId, newest first. */
+export async function getPostsForProduct(productId: string) {
+  return (await getPublishedPosts()).filter((p) => p.data.products.includes(productId));
 }
 
 /** All FAQ entries, or only those that name productId. Unknown product ids fail the build. */

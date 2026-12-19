@@ -2,6 +2,7 @@
 title: Designing for the night shift
 date: 2026-12-17
 summary: In wards and care homes, an alert that fires too often does as much harm as one that never fires. What that means for how we design the Smart Bed.
+products: [smart-bed]
 ---
 
 At night, a ward or a care home runs on fewer people. The residents most in need of rest are also the ones most at risk if something goes unnoticed: someone who has not changed position for hours, or who gets up alone and is unsteady on their feet. Staff manage this with rounds, and rounds are a compromise. Check too rarely and things are missed. Check too often and you wake the people you are trying to protect, and use up time that other residents need.
