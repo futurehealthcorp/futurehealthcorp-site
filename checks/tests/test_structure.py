@@ -258,3 +258,70 @@ def test_unnumbered_product_lines_pass(tmp_path):
     make(tmp_path)
     write(tmp_path, "faq/index.html", page(FULL, "<p>Every product line is in development; our product lines share data.</p>"))
     assert check(tmp_path) == []
+
+
+def note(products=(), newer=None, older=None):
+    rel = "".join(f'<a href="/products/{p}/">{p}</a>' for p in products)
+    block = f'<section class="related" data-astro-cid-x><h2>Related</h2>{rel}</section>' if products else ""
+    nav = ""
+    if newer:
+        nav += f'<a class="newer" data-astro-cid-x href="{newer}">N</a>'
+    if older:
+        nav += f'<a class="older" data-astro-cid-x href="{older}">O</a>'
+    return block + (f'<nav class="post-nav" aria-label="More notes">{nav}</nav>' if nav else "")
+
+
+def index_item(slug, date, products=()):
+    tags = "".join(f'<a href="/products/{p}/#journal">{p}</a>' for p in products)
+    return (f'<li><time datetime="{date}">{date}</time><div><a href="/journal/{slug}/">T</a>'
+            f'<p>S</p><p class="tags">{tags}</p></div></li>')
+
+
+def journal_site(root, *, bed_lists=("/journal/b/",), tags_b=("smart-bed",),
+                 b_newer="/journal/a/", b_older=None):
+    nav = FULL + ["/journal/"]
+    items = index_item("a", "2026-12-18", ["outdoor-monitoring"]) + index_item("b", "2026-12-17", list(tags_b))
+    write(root, "index.html", page(nav))
+    write(root, "journal/index.html", page(nav, f'<ul class="posts">{items}</ul>'))
+    write(root, "journal/a/index.html", page(nav, note(["outdoor-monitoring"], older="/journal/b/")))
+    write(root, "journal/b/index.html", page(nav, note(["smart-bed"], newer=b_newer, older=b_older)))
+    lst = "".join(f'<li><a href="{h}">T</a></li>' for h in bed_lists)
+    block = f'<section class="journal-block" id="journal"><ul>{lst}</ul></section>' if bed_lists else ""
+    write(root, "products/smart-bed/index.html", page(nav, block))
+    write(root, "products/outdoor-monitoring/index.html",
+          page(nav, '<section id="journal"><ul><li><a href="/journal/a/">T</a></li></ul></section>'))
+    return root
+
+
+def test_journal_cross_links_pass(tmp_path):
+    assert check(journal_site(tmp_path)) == []
+
+
+def test_product_page_missing_a_note(tmp_path):
+    assert check(journal_site(tmp_path, bed_lists=())) == [
+        "/products/smart-bed/: From the journal lists nothing, expected /journal/b/"]
+
+
+def test_product_page_lists_an_unrelated_note(tmp_path):
+    assert check(journal_site(tmp_path, bed_lists=("/journal/a/", "/journal/b/"))) == [
+        "/products/smart-bed/: From the journal lists /journal/a/, /journal/b/, expected /journal/b/"]
+
+
+def test_index_tags_must_match_the_note(tmp_path):
+    assert check(journal_site(tmp_path, tags_b=("outdoor-monitoring",))) == [
+        "/journal/: tags for /journal/b/ are outdoor-monitoring, expected smart-bed"]
+
+
+def test_newer_link_must_point_to_the_newer_note(tmp_path):
+    assert check(journal_site(tmp_path, b_newer="/journal/b/")) == [
+        "/journal/b/: newer link /journal/b/, expected /journal/a/"]
+
+
+def test_missing_newer_link_is_caught(tmp_path):
+    assert check(journal_site(tmp_path, b_newer=None)) == [
+        "/journal/b/: newer link missing, expected /journal/a/"]
+
+
+def test_oldest_note_must_not_link_older(tmp_path):
+    assert check(journal_site(tmp_path, b_older="/journal/a/")) == [
+        "/journal/b/: older link /journal/a/, expected none"]

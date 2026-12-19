@@ -11,6 +11,10 @@
    many FAQ items as there are FAQ files naming <id>, and /faq/ holds one per FAQ file.
 5. A count of product lines written out in visible text ("three product lines") must equal
    the number of /products/<id>/ pages, so copy cannot go stale when a line is added.
+6. Journal cross links. Each /products/<id>/ page lists, in <section id="journal">, exactly
+   the notes whose <section class="related"> links that product. On /journal/, each note's
+   product tags equal its related products. Each note page links the next newer and next
+   older note (<a class="newer|older">) in /journal/ list order, and nothing else.
 
     python3 checks/check_structure.py dist --faq-dir src/content/faq
 """
@@ -33,6 +37,12 @@ _DATETIME = re.compile(r"""(?is)<time\b[^>]*\bdatetime\s*=\s*["']([^"']+)["']"""
 _NUMBERS = ("one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
             "eleven", "twelve")
 _LINE_COUNT = re.compile(r"(?i)\b(" + "|".join(_NUMBERS) + r"|\d+)\s+product\s+lines?\b")
+_SECTION_JOURNAL = re.compile(r"""(?is)<section\b[^>]*\bid\s*=\s*["']journal["'][^>]*>(.*?)</section>""")
+_RELATED = re.compile(r"""(?is)<section\b[^>]*\bclass\s*=\s*["'][^"']*\brelated\b[^"']*["'][^>]*>(.*?)</section>""")
+_POST_PAGE = re.compile(r"^/journal/([^/]+)/$")
+_PRODUCT_LINK = re.compile(r"^/products/([^/#]+)/(?:#journal)?$")
+_A_TAG = re.compile(r"(?is)<a\b([^>]*)>")
+_LI = re.compile(r"(?is)<li\b[^>]*>(.*?)</li>")
 
 
 def _stated_count(word):
@@ -84,6 +94,70 @@ def _faq_count_problems(root, faq_dir):
             for page, n in expected if found.get(page, 0) != n]
 
 
+def _note_links(fragment):
+    return sorted({h for h in _HREF.findall(fragment) if _POST_PAGE.match(h)})
+
+
+def _product_ids(fragment):
+    return sorted({m.group(1) for h in _HREF.findall(fragment) if (m := _PRODUCT_LINK.match(h))})
+
+
+def _newer_older(raw):
+    """{'newer': href, 'older': href} from <a class="newer"> / <a class="older">."""
+    out = {}
+    for m in _A_TAG.finditer(raw):
+        c, h = _CLASS.search(m.group(1)), _HREF.search(m.group(1))
+        if not c or not h:
+            continue
+        classes = (c.group(1) or c.group(2) or "").split()
+        for kind in ("newer", "older"):
+            if kind in classes:
+                out[kind] = h.group(1)
+    return out
+
+
+def _journal_problems(root, pages):
+    index = root / "journal" / "index.html"
+    if not index.is_file():
+        return []
+    lst = _POSTS.search(index.read_text(encoding="utf-8"))
+    order, tags = [], {}
+    for item in _LI.findall(lst.group(1)) if lst else []:
+        notes = [h for h in _HREF.findall(item) if _POST_PAGE.match(h)]
+        if notes:
+            order.append(notes[0])
+            tags[notes[0]] = _product_ids(item)
+    related, listed = {}, {}
+    for f in pages:
+        page = url_path(root, f)
+        raw = f.read_text(encoding="utf-8")
+        if _POST_PAGE.match(page):
+            r = _RELATED.search(raw)
+            related[page] = _product_ids(r.group(1)) if r else []
+        elif m := _PRODUCT_PAGE.match(page):
+            s = _SECTION_JOURNAL.search(raw)
+            listed[m.group(1)] = _note_links(s.group(1)) if s else []
+    problems = []
+    for pid, got in sorted(listed.items()):
+        want = sorted(n for n, ps in related.items() if pid in ps)
+        if got != want:
+            problems.append(f"/products/{pid}/: From the journal lists {', '.join(got) or 'nothing'}, "
+                            f"expected {', '.join(want) or 'nothing'}")
+    for i, note in enumerate(order):
+        if note not in related:
+            continue  # listed note without a page: check_links reports it
+        if tags[note] != related[note]:
+            problems.append(f"/journal/: tags for {note} are {', '.join(tags[note]) or 'none'}, "
+                            f"expected {', '.join(related[note]) or 'none'}")
+        links = _newer_older((root / note.strip("/") / "index.html").read_text(encoding="utf-8"))
+        want = {"newer": order[i - 1] if i > 0 else None,
+                "older": order[i + 1] if i + 1 < len(order) else None}
+        for kind in ("newer", "older"):
+            if links.get(kind) != want[kind]:
+                problems.append(f"{note}: {kind} link {links.get(kind) or 'missing'}, expected {want[kind] or 'none'}")
+    return problems
+
+
 def check(root, faq_dir=None):
     root = Path(root)
     need = required_nav(root)
@@ -114,6 +188,7 @@ def check(root, faq_dir=None):
                 problems.append(f"{page}: no dated posts")
             elif dates != sorted(dates, reverse=True):
                 problems.append(f"{page}: posts not newest first")
+    problems += _journal_problems(root, pages)
     if faq_dir is not None:
         problems += _faq_count_problems(root, faq_dir)
     return problems
@@ -141,7 +216,7 @@ def main(argv):
         print(f"FAIL {p}")
     if problems:
         return 1
-    print(f"OK structure: {len(content_pages(root))} pages, nav, product FAQs, journal order and product-line counts")
+    print(f"OK structure: {len(content_pages(root))} pages, nav, product FAQs, journal order, journal cross links and product-line counts")
     return 0
 
 
