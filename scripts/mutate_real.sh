@@ -207,6 +207,14 @@ open(p, "w", encoding="utf-8").write(new)
 PY
 expect_fail "a11y: article diagram without label" "<div role=img> without aria-label" python3 checks/check_a11y.py "$tmp/d"
 
+fresh; sed -i '' 's#</main>#<nav><a href="/" style="display:block;width:20px;height:20px;overflow:hidden">Tiny</a></nav></main>#' "$tmp/d/about/index.html"
+guard "$tmp/d/about/index.html" '>Tiny</a></nav></main>' "a11y: small tap target on about"
+expect_fail "a11y: small tap target on about" '/about/: tap target a "Tiny" is 20x20px' python3 checks/check_a11y.py "$tmp/d"
+
+fresh; sed -i '' 's#</main>#<p style="font-size:10px">Tiny print</p></main>#' "$tmp/d/platform/index.html"
+guard "$tmp/d/platform/index.html" '>Tiny print</p></main>' "a11y: tiny text on platform"
+expect_fail "a11y: tiny text on platform" '/platform/: text "Tiny print" is 10px' python3 checks/check_a11y.py "$tmp/d"
+
 # Unlinked mutants read their terms from the private terms file, so no term is ever written into this repo.
 sites=$(cd .. && pwd)
 TERMS=${FH_UNLINKED_TERMS:-"$sites/private/fhc-unlinked-terms.txt"}

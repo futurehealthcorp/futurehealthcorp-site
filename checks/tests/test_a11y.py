@@ -1,7 +1,7 @@
 import shutil
 from pathlib import Path
 
-from check_a11y import main, motion_problems, static_problems
+from check_a11y import main, motion_problems, size_problems, static_problems
 from conftest import inject
 
 HERO_VIDEO = Path(__file__).resolve().parents[2] / "public" / "media" / "hero-1214.mp4"
@@ -154,3 +154,28 @@ def test_any_element_with_role_img_needs_a_label(site):
 def test_figure_with_role_img_and_label_passes(site):
     inject(site, '<figure role="img" aria-label="Four layers"><div>x</div></figure>')
     assert static_problems(site) == []
+
+
+def test_small_tap_target_is_caught(site):
+    inject(site, '<nav><a href="/x/" style="display:block;width:60px;height:20px;overflow:hidden">Careers</a></nav>')
+    assert size_problems(site) == ['/: tap target a "Careers" is 60x20px (min 24x24)']
+
+
+def test_inline_link_in_text_is_exempt(site):
+    inject(site, '<p>Read <a href="/x/" style="font-size:12px">more</a> here.</p>')
+    assert size_problems(site) == []
+
+
+def test_hidden_honeypot_is_exempt(site):
+    inject(site, '<input type="checkbox" tabindex="-1" aria-hidden="true">')
+    assert size_problems(site) == []
+
+
+def test_tiny_text_is_caught(site):
+    inject(site, '<span style="font-size:11px">Design render</span>')
+    assert size_problems(site) == ['/: text "Design render" is 11px (min 12px)']
+
+
+def test_twelve_pixel_text_passes(site):
+    inject(site, '<span style="font-size:12px">Design render</span>')
+    assert size_problems(site) == []

@@ -32,12 +32,14 @@ import Heartline from './Heartline.astro';
 
 <script>
   // The video never carries `autoplay`: it plays only when the visitor has not asked
-  // for reduced motion. Without JavaScript the poster image stays.
+  // for reduced motion, and is not downloaded at all in data-saver mode. Without
+  // JavaScript the poster image stays.
   const v = document.querySelector<HTMLVideoElement>('[data-hero-video]');
   const mq = matchMedia('(prefers-reduced-motion: no-preference)');
+  const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
   const sync = () => {
     if (!v) return;
-    if (mq.matches) {
+    if (mq.matches && !saveData) {
       v.preload = 'auto';
       v.play().catch(() => {});
     } else {

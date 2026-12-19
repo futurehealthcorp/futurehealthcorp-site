@@ -10,7 +10,7 @@ import { homeLd } from '../lib/seo';
 
 const products = await getProducts();
 const posts = (await getPublishedPosts()).slice(0, 3);
-const fmt = new Intl.DateTimeFormat('en', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+const fmt = new Intl.DateTimeFormat('en', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 const principles = [
   { title: 'Signal first', text: 'Reliable sensing comes before any model. If the input is noisy, the insight is noise.' },
   { title: 'Validated, not assumed', text: 'Accuracy should be measured, not claimed. We describe every product by the stage it has actually reached.' },
@@ -113,6 +113,6 @@ const involve = [
   .card p:last-child { margin: auto 0 0; padding-top: 0.5rem; }
   .principles h3 { color: var(--ink); }
   .posts { list-style: none; padding: 0; margin: 1.5rem 0 0; }
-  .posts li { display: grid; grid-template-columns: 6rem 1fr; gap: 1rem; padding: 0.75rem 0; border-top: 1px solid var(--line); }
+  .posts li { display: grid; grid-template-columns: 7rem 1fr; gap: 1rem; padding: 0.75rem 0; border-top: 1px solid var(--line); }
   .posts time { color: var(--muted); font-size: var(--fs-small); }
 </style>
