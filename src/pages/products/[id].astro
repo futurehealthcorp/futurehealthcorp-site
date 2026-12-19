@@ -7,7 +7,7 @@ import ProductIllustration from '../../components/ProductIllustration.astro';
 import ProductMedia from '../../components/ProductMedia.astro';
 import ContactBand from '../../components/ContactBand.astro';
 import FaqList from '../../components/FaqList.astro';
-import { getFaqs, getProducts } from '../../lib/content';
+import { getFaqs, getPostsForProduct, getProducts } from '../../lib/content';
 
 export async function getStaticPaths() {
   const products = await getProducts();
@@ -21,6 +21,8 @@ const { product } = Astro.props;
 const { name, tagline, stage, audience, image, imageAlt, imageNote } = product.data;
 const { Content } = await render(product);
 const faqs = await getFaqs(product.id);
+const notes = await getPostsForProduct(product.id);
+const fmt = new Intl.DateTimeFormat('en', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 ---
 <Base title={name} description={tagline}>
   <article class="section">
@@ -41,6 +43,20 @@ const faqs = await getFaqs(product.id);
       </div>
       <Heartline variant="divider" />
       <div class="prose prose--product"><Content /></div>
+      {notes.length > 0 && (
+        <section class="journal-block" id="journal" aria-labelledby="product-journal">
+          <h2 id="product-journal">From the journal</h2>
+          <ul class="notes">
+            {notes.map((n) => (
+              <li>
+                <time datetime={n.data.date.toISOString().slice(0, 10)}>{fmt.format(n.data.date)}</time>
+                <a href={`/journal/${n.id}/`}>{n.data.title}</a>
+                <p>{n.data.summary}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {faqs.length > 0 && (
         <section class="faq-block" aria-labelledby="product-faq">
           <h2 id="product-faq">Questions and answers</h2>
@@ -73,4 +89,10 @@ const faqs = await getFaqs(product.id);
   }
   .faq-block { max-width: 44rem; margin-top: 3.5rem; }
   .faq-block h2 { font-size: 1.375rem; margin-bottom: 0.75rem; }
+  .journal-block { max-width: 44rem; margin-top: 3.5rem; scroll-margin-top: 5rem; }
+  .journal-block h2 { font-size: 1.375rem; margin-bottom: 0.75rem; }
+  .notes { list-style: none; padding: 0; margin: 0; }
+  .notes li { padding: 0.9rem 0; border-top: 1px solid var(--line); display: grid; gap: 0.2rem; }
+  .notes time { font-size: var(--fs-small); color: var(--muted); }
+  .notes p { margin: 0; }
 </style>

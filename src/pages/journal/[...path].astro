@@ -3,7 +3,9 @@ import { render, type CollectionEntry } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Heartline from '../../components/Heartline.astro';
 import ContactBand from '../../components/ContactBand.astro';
-import { getPublishedPosts } from '../../lib/content';
+import StageBadge from '../../components/StageBadge.astro';
+import FeedLink from '../../components/FeedLink.astro';
+import { getProducts, getPublishedPosts } from '../../lib/content';
 import { articleLd, ogImageFor } from '../../lib/seo';
 
 type Post = CollectionEntry<'journal'>;
@@ -17,6 +19,7 @@ export async function getStaticPaths() {
 }
 interface Props { posts: Post[]; post?: Post }
 const { posts, post } = Astro.props;
+const products = new Map((await getProducts()).map((p) => [p.id, p]));
 const fmt = new Intl.DateTimeFormat('en', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 const iso = (d: Date) => d.toISOString().slice(0, 10);
 const words = post ? (post.body ?? '').split(/\s+/).filter(Boolean).length : 0;
@@ -26,6 +29,10 @@ const ogImage = post ? ogImageFor(post.id) : undefined;
 const ld = post && ogImage
   ? articleLd({ title: post.data.title, summary: post.data.summary, date: post.data.date, path: `/journal/${post.id}/`, image: ogImage })
   : undefined;
+const related = post ? post.data.products.map((id) => products.get(id)!) : [];
+const at = post ? posts.findIndex((p) => p.id === post.id) : -1;
+const newer = at > 0 ? posts[at - 1] : undefined;
+const older = at >= 0 && at + 1 < posts.length ? posts[at + 1] : undefined;
 ---
 {post && Content ? (
   <Base title={post.data.title} description={post.data.summary} type="article" ogImage={ogImage} published={post.data.date} jsonLd={ld}>
@@ -37,6 +44,29 @@ const ld = post && ogImage
         <p class="lede">{post.data.summary}</p>
         <Heartline variant="divider" />
         <Content />
+        {related.length > 0 && (
+          <section class="related" aria-labelledby="related-heading">
+            <h2 id="related-heading">{related.length === 1 ? 'Related product' : 'Related products'}</h2>
+            <ul>
+              {related.map((p) => (
+                <li>
+                  <a class="related-card" href={`/products/${p.id}/`}>
+                    <span class="related-name">{p.data.name}</span>
+                    <span class="related-tagline">{p.data.tagline}</span>
+                    <StageBadge stage={p.data.stage} />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+        {(newer || older) && (
+          <nav class="post-nav" aria-label="More notes">
+            {newer && <a class="newer" href={`/journal/${newer.id}/`}><span class="dir">Newer</span><span class="t">{newer.data.title}</span></a>}
+            {older && <a class="older" href={`/journal/${older.id}/`}><span class="dir">Older</span><span class="t">{older.data.title}</span></a>}
+          </nav>
+        )}
+        <FeedLink />
         <p class="back"><a class="link-arrow" href="/journal/">All notes</a></p>
       </div>
     </article>
@@ -48,9 +78,21 @@ const ld = post && ogImage
       <div class="container">
         <p class="eyebrow">Journal</p>
         <h1 class="page-title">Notes on connected care.</h1>
+        <FeedLink />
         <ul class="posts">
           {posts.map((p) => (
-            <li><time datetime={iso(p.data.date)}>{fmt.format(p.data.date)}</time><div><a href={`/journal/${p.id}/`}>{p.data.title}</a><p>{p.data.summary}</p></div></li>
+            <li>
+              <time datetime={iso(p.data.date)}>{fmt.format(p.data.date)}</time>
+              <div>
+                <a href={`/journal/${p.id}/`}>{p.data.title}</a>
+                <p>{p.data.summary}</p>
+                {p.data.products.length > 0 && (
+                  <p class="tags">
+                    {p.data.products.map((id) => <a class="tag" href={`/products/${id}/#journal`}>{products.get(id)!.data.name}</a>)}
+                  </p>
+                )}
+              </div>
+            </li>
           ))}
         </ul>
       </div>
@@ -66,6 +108,26 @@ const ld = post && ogImage
   .posts li { display: grid; grid-template-columns: 1fr; gap: 1rem; padding: 1rem 0; border-top: 1px solid var(--line); }
   @media (min-width: 600px) { .posts li { grid-template-columns: 9rem 1fr; } }
   .posts time { color: var(--muted); font-size: var(--fs-small); }
-  .back { margin-top: 3rem; }
   .posts p { margin-top: 0.25rem; }
+  .posts .tags { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; }
+  .tag {
+    font-size: var(--fs-small); color: var(--accent); text-decoration: none;
+    border: 1px solid var(--line); border-radius: 999px; padding: 0.1rem 0.6rem; background: var(--surface);
+  }
+  .tag:hover { border-color: var(--signal); }
+  .related { margin-top: 3rem; }
+  .related ul { list-style: none; padding: 0; margin: 0.75rem 0 0; display: grid; gap: 0.75rem; }
+  .related-card {
+    display: flex; flex-direction: column; gap: 0.35rem; padding: 1rem 1.25rem;
+    border: 1px solid var(--line); border-top: 3px solid var(--signal); border-radius: var(--radius);
+    background: var(--surface); color: var(--ink); text-decoration: none;
+  }
+  .related-card:hover { border-color: var(--signal); }
+  .related-name { font-weight: 600; }
+  .related-tagline { color: var(--muted); font-size: 0.9375rem; }
+  .post-nav { display: grid; gap: 0.75rem; margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+  @media (min-width: 600px) { .post-nav { grid-template-columns: 1fr 1fr; } .post-nav .older { grid-column: 2; text-align: right; } }
+  .post-nav a { display: flex; flex-direction: column; gap: 0.2rem; text-decoration: none; color: var(--accent); }
+  .post-nav .dir { font-size: var(--fs-small); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+  .back { margin-top: 2rem; }
 </style>

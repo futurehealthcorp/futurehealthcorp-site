@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
 import ProductCard from '../components/ProductCard.astro';
 import ContactBand from '../components/ContactBand.astro';
+import FeedLink from '../components/FeedLink.astro';
 import { countWord } from '../lib/format';
 import { getProducts, getPublishedPosts } from '../lib/content';
 import { homeLd } from '../lib/seo';
@@ -84,6 +85,7 @@ const involve = [
           ))}
         </ul>
         <p><a class="link-arrow" href="/journal/">All notes</a></p>
+        <FeedLink />
       </div>
     </section>
   )}
