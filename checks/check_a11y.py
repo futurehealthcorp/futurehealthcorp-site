@@ -33,7 +33,7 @@ TEXT_PAIRS = [
 ]
 
 _IMG = re.compile(r"<img\b[^>]*>", re.I)
-_SVG_IMG = re.compile(r"<svg\b[^>]*\brole=[\"']img[\"'][^>]*>", re.I)
+_ROLE_IMG = re.compile(r"<([a-z][\w-]*)\b[^>]*\brole=[\"']img[\"'][^>]*>", re.I)
 _ALT = re.compile(r"(?<=\s)alt(?=[\s=>/])", re.I)
 _LABEL = re.compile(r"""(?<![\w-])aria-label\s*=\s*(?:"[^"]+"|'[^']+')""", re.I)
 _HTML = re.compile(r"<html\b[^>]*>", re.I)
@@ -50,8 +50,9 @@ def static_problems(root):
         text = _DROP.sub(" ", raw)
         if any(not _ALT.search(tag) for tag in _IMG.findall(text)):
             out.append(f"{page}: <img> without alt")
-        if any(not _LABEL.search(tag) for tag in _SVG_IMG.findall(text)):
-            out.append(f"{page}: <svg role=img> without aria-label")
+        for m in _ROLE_IMG.finditer(text):
+            if not _LABEL.search(m.group(0)):
+                out.append(f"{page}: <{m.group(1).lower()} role=img> without aria-label")
         if _VIDEO_AUTOPLAY.search(text):
             out.append(f"{page}: <video autoplay> ignores reduced motion")
         m = _HTML.search(raw)

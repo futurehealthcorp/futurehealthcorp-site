@@ -144,3 +144,13 @@ def test_video_started_only_without_reduced_motion_passes(site):
                       "<script>const v = document.querySelector('video');"
                       "if (matchMedia('(prefers-reduced-motion: no-preference)').matches) v.play();</script>")
     assert motion_problems(site) == []
+
+
+def test_any_element_with_role_img_needs_a_label(site):
+    inject(site, '<div class="flow" role="img"><span>Sensor</span></div>')
+    assert static_problems(site) == ["/: <div role=img> without aria-label"]
+
+
+def test_figure_with_role_img_and_label_passes(site):
+    inject(site, '<figure role="img" aria-label="Four layers"><div>x</div></figure>')
+    assert static_problems(site) == []

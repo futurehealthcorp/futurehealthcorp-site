@@ -14,6 +14,7 @@
    drawn from the current title (scripts/make_og.py writes the manifest).
 6. Once the journal exists: /journal/rss.xml parses, links exactly the notes listed on
    /journal/, and every content page advertises it with <link rel="alternate">.
+7. Once the journal exists, /journal/ shows a visible link to /journal/rss.xml.
 """
 import html
 import json
@@ -38,6 +39,7 @@ _FAQ_SUMMARY = re.compile(r"""(?is)<details\b[^>]*\bclass\s*=\s*["'][^"']*\bfaq-
 _POST_PAGE = re.compile(r"^/journal/([^/]+)/$")
 _POSTS = re.compile(r"""(?is)<ul\b[^>]*\bclass\s*=\s*["'][^"']*\bposts\b[^"']*["'][^>]*>(.*?)</ul>""")
 _HREF = re.compile(r"""(?is)\bhref\s*=\s*["']([^"']+)["']""")
+_FEED_LINK = re.compile(r"""(?is)<a\b[^>]*\bhref\s*=\s*["'](?:https://futurehealthcorp\.com)?/journal/rss\.xml["'][^>]*>(.*?)</a>""")
 
 
 def _text(fragment):
@@ -118,6 +120,8 @@ def check(root, og_manifest=None):
                 problems.append(f"{page}: og:image {img or '(none)'} missing from the build")
             if manifest is not None and manifest.get(nid) != title:
                 problems.append(f"{page}: share card is stale or missing, run python3 scripts/make_og.py --journal")
+        if page == "/journal/" and not any(_text(t) for t in _FEED_LINK.findall(raw)):
+            problems.append(f"/journal/: no visible link to {FEED}")
         if journal and FEED not in [_local(h) for h in _ALTERNATE.findall(raw)]:
             problems.append(f"{page}: no RSS alternate link to {FEED}")
     if journal:

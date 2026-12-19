@@ -48,7 +48,9 @@ def make(root, journal=True):
     write(root, "faq/index.html", page(faq_item("Q1") + faq_item("Q2"), ld(faq_ld("Q1", "Q2")), journal))
     write(root, "old/index.html", '<!doctype html><meta http-equiv="refresh" content="0;url=/">')
     if journal:
-        write(root, "journal/index.html", page(f'<ul class="posts"><li><a href="/journal/{POST_ID}/">{TITLE}</a></li></ul>'))
+        write(root, "journal/index.html", page(
+            '<p class="feed"><a href="/journal/rss.xml">Follow new notes with RSS</a></p>'
+            f'<ul class="posts"><li><a href="/journal/{POST_ID}/">{TITLE}</a></li></ul>'))
         write(root, f"journal/{POST_ID}/index.html", page(f"<h1>{TITLE}</h1>", post_head()))
         write(root, f"og/journal/{POST_ID}.png", b"\x89PNG", binary=True)
         write(root, "journal/rss.xml", rss(POST_ID))
@@ -196,3 +198,18 @@ def test_main_usage_errors(tmp_path, capsys):
 
 def test_main_empty_dist_fails(tmp_path, capsys):
     assert main([str(tmp_path)]) == 1
+
+
+def test_journal_index_needs_a_visible_feed_link(tmp_path):
+    make(tmp_path)
+    p = tmp_path / "journal" / "index.html"
+    p.write_text(p.read_text(encoding="utf-8").replace('<a href="/journal/rss.xml">Follow new notes with RSS</a>', ""),
+                 encoding="utf-8")
+    assert check(tmp_path) == ["/journal/: no visible link to /journal/rss.xml"]
+
+
+def test_empty_feed_link_text_does_not_count(tmp_path):
+    make(tmp_path)
+    p = tmp_path / "journal" / "index.html"
+    p.write_text(p.read_text(encoding="utf-8").replace("Follow new notes with RSS", ""), encoding="utf-8")
+    assert check(tmp_path) == ["/journal/: no visible link to /journal/rss.xml"]
