@@ -7,6 +7,13 @@ audience: Clinics and outpatient practices
 image: ../../assets/products/carefusion-device.jpg
 imageAlt: A portrait display on a desk stand in an exam room, showing a speech waveform
 imageNote: design-render
+scenes:
+  - image: ../../assets/scenes/carefusion-room.jpg
+    alt: "A quiet consultation room with two chairs facing each other across a small desk"
+    caption: "Designed for an ordinary exam room, with nothing new to operate during the visit."
+  - image: ../../assets/scenes/carefusion-talk.jpg
+    alt: "A doctor seen from behind, listening to a patient across a desk"
+    caption: "Attention stays on the person in the room, not on a screen."
 ---
 
 ## The problem

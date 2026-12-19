@@ -7,6 +7,13 @@ audience: Hospitals, clinics and senior-care facilities
 image: ../../assets/products/smart-bed-room.jpg
 imageAlt: A made-up bed beside a window overlooking a city at night
 imageNote: illustrative
+scenes:
+  - image: ../../assets/scenes/bed-room-night.jpg
+    alt: "A care room at night, a resident asleep under a blanket by a small night light"
+    caption: "Nothing to wear or remember: sensing is designed into the bed."
+  - image: ../../assets/scenes/bed-corridor.jpg
+    alt: "A care worker pushing a linen trolley down a corridor"
+    caption: "Prompts are designed for staff who are already busy."
 ---
 
 ## The problem

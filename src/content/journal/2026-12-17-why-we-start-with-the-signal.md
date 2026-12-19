@@ -4,6 +4,8 @@ date: 2026-12-17
 summary: Better models cannot recover information the hardware never measured. That is why every product we build starts with the sensor and the room it works in.
 products: [carefusion-ai, smart-bed, outdoor-monitoring]
 figure: signal-quality
+cover: ../../assets/journal/cover-signal.jpg
+coverAlt: "A consultation room in early morning light, the door half open"
 ---
 
 When people talk about AI in healthcare, the conversation usually starts with the model: how large it is, what it was trained on, how well it scores. We start somewhere less glamorous. Before we decide what a product should understand, we ask what it can reliably measure, in the place where it will actually be used.

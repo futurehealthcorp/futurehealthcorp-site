@@ -18,6 +18,11 @@ const products = defineCollection({
       image: image().optional(),
       imageAlt: z.string().min(1).optional(),
       imageNote: z.enum(IMAGE_NOTES).optional(),
+      scenes: z.array(z.strictObject({
+        image: image(),
+        alt: z.string().min(1),
+        caption: z.string().min(1),
+      })).max(2).default([]),
     }).refine((d) => !d.image || (d.imageAlt && d.imageNote), {
       message: 'image needs imageAlt and imageNote',
       path: ['image'],
@@ -26,14 +31,20 @@ const products = defineCollection({
 
 const journal = defineCollection({
   loader: glob({ base: './src/content/journal', pattern: '*.md' }),
-  schema: z.strictObject({
-    title: z.string().min(1),
-    date: z.coerce.date(),
-    summary: z.string().min(1),
-    draft: z.boolean().default(false),
-    products: z.array(z.string().min(1)).default([]),
-    figure: z.enum(FIGURE_IDS).optional(),
-  }),
+  schema: ({ image }) =>
+    z.strictObject({
+      title: z.string().min(1),
+      date: z.coerce.date(),
+      summary: z.string().min(1),
+      draft: z.boolean().default(false),
+      products: z.array(z.string().min(1)).default([]),
+      figure: z.enum(FIGURE_IDS).optional(),
+      cover: image().optional(),
+      coverAlt: z.string().min(1).optional(),
+    }).refine((d) => d.draft || (d.cover && d.coverAlt), {
+      message: 'published note needs cover and coverAlt',
+      path: ['cover'],
+    }),
 });
 
 const faq = defineCollection({

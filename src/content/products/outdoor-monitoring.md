@@ -7,6 +7,13 @@ audience: Outdoor athletes and active people
 image: ../../assets/products/outdoor-trail.jpg
 imageAlt: A trail runner seen from behind on a rocky mountain ridge at sunset
 imageNote: illustrative
+scenes:
+  - image: ../../assets/scenes/outdoor-heat.jpg
+    alt: "A hiker on a rocky desert trail in strong sun"
+    caption: "Heat and long days are where tiredness is easiest to miss."
+  - image: ../../assets/scenes/outdoor-camp.jpg
+    alt: "A tent on a rocky mountain plateau at dawn"
+    caption: "The ring is designed for the night, when recovery happens."
 ---
 
 ## The problem

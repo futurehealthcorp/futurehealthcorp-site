@@ -86,3 +86,16 @@ def test_journal_note_naming_unknown_product_fails_build(tmp_path):
     r = _build(site)
     assert r.returncode != 0, "a note naming an unknown product must fail the build"
     assert 'Journal note "2026-12-18-one-sentence-not-a-dashboard" names unknown product "smart-sofa"' in r.stdout + r.stderr
+
+
+@pytest.mark.slow
+def test_published_note_without_cover_fails_build(tmp_path):
+    site = _copy_project(tmp_path)
+    post = site / "src/content/journal/2026-12-18-one-sentence-not-a-dashboard.md"
+    t = post.read_text(encoding="utf-8")
+    mutated = re.sub(r"(?m)^cover:.*\n", "", t, count=1)
+    assert mutated != t, "fixture note needs a cover line"
+    post.write_text(mutated, encoding="utf-8")
+    r = _build(site)
+    assert r.returncode != 0, "a published note without a cover must fail the build"
+    assert "published note needs cover and coverAlt" in r.stdout + r.stderr

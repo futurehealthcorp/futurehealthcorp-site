@@ -4,6 +4,8 @@ date: 2026-12-17
 summary: Documentation tools can give clinicians time back, but only if the clinician stays the author of the record. Here is how we design for that.
 products: [carefusion-ai]
 figure: draft-review
+cover: ../../assets/journal/cover-draft.jpg
+coverAlt: "A wooden desk with handwritten notes and a pen in a consultation room, an examination couch behind"
 ---
 
 Clinicians spend a large part of their working day on documentation. Much of it happens after the patient has left, from memory, at the end of a long day. Tools that listen to a visit and draft the note promise to give some of that time back. We are building one, CareFusion AI, and the design question we keep coming back to is simple: who is the author of the record?
