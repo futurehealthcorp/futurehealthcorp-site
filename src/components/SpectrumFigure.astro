@@ -1,0 +1,38 @@
+---
+import type { Box } from '../lib/figures';
+interface Props { left: Box; middle: Box; right: Box; label: string }
+const { left, middle, right, label } = Astro.props;
+---
+<div class="spectrum" role="img" aria-label={label}>
+  <div class="bar" aria-hidden="true"><span class="zone"></span></div>
+  <div class="labels">
+    {[left, middle, right].map((b, i) => (
+      <div class:list={['lab', `lab--${['left', 'mid', 'right'][i]}`, { 'lab--em': b.emphasis }]}>
+        <span class="t">{b.title}</span>
+        {b.sub && <span class="s">{b.sub}</span>}
+      </div>
+    ))}
+  </div>
+</div>
+
+<style>
+  .spectrum { display: flex; flex-direction: column; gap: 0.75rem; }
+  .bar {
+    position: relative; height: 10px; border-radius: 999px;
+    background: linear-gradient(90deg, var(--line), color-mix(in srgb, var(--signal) 35%, var(--surface)) 50%, var(--line));
+  }
+  .zone {
+    position: absolute; left: 35%; right: 35%; top: -4px; bottom: -4px;
+    border: 2px solid var(--signal); border-radius: 999px; background: color-mix(in srgb, var(--signal) 15%, transparent);
+  }
+  .labels { display: grid; gap: 0.75rem; grid-template-columns: 1fr; }
+  .lab { display: flex; flex-direction: column; gap: 0.2rem; }
+  .lab--em .t { color: var(--accent); }
+  .t { color: var(--ink); font-weight: 600; font-size: 0.9375rem; }
+  .s { color: var(--muted); font-size: var(--fs-small); }
+  @media (min-width: 600px) {
+    .labels { grid-template-columns: 1fr 1fr 1fr; }
+    .lab--mid { text-align: center; }
+    .lab--right { text-align: right; }
+  }
+</style>

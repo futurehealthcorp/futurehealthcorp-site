@@ -4,6 +4,7 @@ import { z } from 'astro/zod';
 import { STAGES } from './lib/stages';
 import { IMAGE_NOTES } from './lib/imageNotes';
 import { FAQ_GROUPS } from './lib/faq';
+import { FIGURE_IDS } from './lib/figures';
 
 const products = defineCollection({
   loader: glob({ base: './src/content/products', pattern: '*.md' }),
@@ -31,6 +32,7 @@ const journal = defineCollection({
     summary: z.string().min(1),
     draft: z.boolean().default(false),
     products: z.array(z.string().min(1)).default([]),
+    figure: z.enum(FIGURE_IDS).optional(),
   }),
 });
 

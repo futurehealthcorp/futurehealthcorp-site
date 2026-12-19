@@ -5,6 +5,7 @@ import Heartline from '../../components/Heartline.astro';
 import ContactBand from '../../components/ContactBand.astro';
 import StageBadge from '../../components/StageBadge.astro';
 import FeedLink from '../../components/FeedLink.astro';
+import ArticleFigure from '../../components/ArticleFigure.astro';
 import { getProducts, getPublishedPosts } from '../../lib/content';
 import { articleLd, ogImageFor } from '../../lib/seo';
 
@@ -43,6 +44,7 @@ const older = at >= 0 && at + 1 < posts.length ? posts[at + 1] : undefined;
         <p class="meta"><time datetime={iso(post.data.date)}>{fmt.format(post.data.date)}</time><span aria-hidden="true"> &middot; </span><span>{minutes} min read</span></p>
         <p class="lede">{post.data.summary}</p>
         <Heartline variant="divider" />
+        {post.data.figure && <ArticleFigure id={post.data.figure} />}
         <Content />
         {related.length > 0 && (
           <section class="related" aria-labelledby="related-heading">

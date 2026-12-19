@@ -1,0 +1,21 @@
+---
+import FlowFigure from './FlowFigure.astro';
+import SpectrumFigure from './SpectrumFigure.astro';
+import { FIGURES, type FigureId } from '../lib/figures';
+interface Props { id: FigureId }
+const f = FIGURES[Astro.props.id];
+---
+<figure class="article-figure">
+  {f.kind === 'flow'
+    ? <FlowFigure columns={f.columns} label={f.label} />
+    : <SpectrumFigure left={f.left} middle={f.middle} right={f.right} label={f.label} />}
+  <figcaption>{f.caption}</figcaption>
+</figure>
+
+<style>
+  .article-figure {
+    margin: 0 0 2rem; padding: 1.25rem; border-radius: var(--radius);
+    background: color-mix(in srgb, var(--signal) 6%, var(--surface)); border: 1px solid var(--line);
+  }
+  figcaption { margin-top: 1rem; font-size: var(--fs-small); color: var(--muted); }
+</style>
