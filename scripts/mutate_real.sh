@@ -158,10 +158,10 @@ fresh; sed -i '' 's#</main>#<details class="faq-item" data-products=""><summary>
 guard "$tmp/d/faq/index.html" '<summary>Extra?</summary>' "seo: FAQ item missing from FAQPage"
 expect_fail "seo: FAQ item missing from FAQPage" "/faq/: FAQPage lists 15 questions, page shows 16" python3 checks/check_seo.py "$tmp/d"
 
-fresh; card=$(ls "$tmp"/d/og/journal/*.png 2>/dev/null | head -1)
+fresh; card=$(ls "$tmp"/d/og/journal/*.jpg 2>/dev/null | head -1)
 test -n "$card" || { echo "MUTATION NOT APPLIED seo: share card missing"; exit 2; }
-nid=$(basename "$card" .png); rm "$card"
-expect_fail "seo: share card missing" "/journal/$nid/: og:image /og/journal/$nid.png missing from the build" python3 checks/check_seo.py "$tmp/d"
+nid=$(basename "$card" .jpg); rm "$card"
+expect_fail "seo: share card missing" "/journal/$nid/: og:image /og/journal/$nid.jpg missing from the build" python3 checks/check_seo.py "$tmp/d"
 
 fresh; python3 - "$tmp/d/journal/rss.xml" <<'PY2' || { echo "MUTATION NOT APPLIED seo: feed misses a note"; exit 2; }
 import re, sys

@@ -62,5 +62,5 @@ export function ldScript(data: unknown) {
   return JSON.stringify(data).replace(/</g, '\\u003c');
 }
 
-export const ogImageFor = (postId: string) => `/og/journal/${postId}.png`;
+export const ogImageFor = (postId: string) => `/og/journal/${postId}.jpg`;
 export const FEED_PATH = '/journal/rss.xml';

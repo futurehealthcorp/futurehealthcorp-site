@@ -1,6 +1,18 @@
 {
-  "2026-12-17-a-draft-not-a-decision": "A draft, not a decision",
-  "2026-12-17-designing-for-the-night-shift": "Designing for the night shift",
-  "2026-12-17-why-we-start-with-the-signal": "Why we start with the signal",
-  "2026-12-18-one-sentence-not-a-dashboard": "One sentence, not a dashboard"
+  "2026-12-17-a-draft-not-a-decision": {
+    "title": "A draft, not a decision",
+    "cover": "cover-draft"
+  },
+  "2026-12-17-designing-for-the-night-shift": {
+    "title": "Designing for the night shift",
+    "cover": "cover-night"
+  },
+  "2026-12-17-why-we-start-with-the-signal": {
+    "title": "Why we start with the signal",
+    "cover": "cover-signal"
+  },
+  "2026-12-18-one-sentence-not-a-dashboard": {
+    "title": "One sentence, not a dashboard",
+    "cover": "cover-trail"
+  }
 }

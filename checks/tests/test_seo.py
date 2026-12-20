@@ -7,6 +7,8 @@ FEED = '<link rel="alternate" type="application/rss+xml" title="J" href="/journa
 ORG = {"@context": "https://schema.org", "@type": "Organization", "name": "X", "url": "https://x/"}
 POST_ID = "2026-12-17-note"
 TITLE = "A note"
+COVER = ('<figure class="noted" data-image-note="illustrative" data-cover><div class="frame">'
+         '<img src="/_astro/cover-x.AbC123.webp" alt="A room"></div></figure>')
 
 
 def ld(*objs):
@@ -27,7 +29,7 @@ def faq_ld(*qs, answer="A"):
         {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": answer}} for q in qs]}
 
 
-def post_head(title=TITLE, image=f"/og/journal/{POST_ID}.png"):
+def post_head(title=TITLE, image=f"/og/journal/{POST_ID}.jpg"):
     og = f'<meta property="og:image" content="https://futurehealthcorp.com{image}">'
     return og + ld({"@type": "BlogPosting", "headline": title})
 
@@ -51,8 +53,8 @@ def make(root, journal=True):
         write(root, "journal/index.html", page(
             '<p class="feed"><a href="/journal/rss.xml">Follow new notes with RSS</a></p>'
             f'<ul class="posts"><li><a href="/journal/{POST_ID}/">{TITLE}</a></li></ul>'))
-        write(root, f"journal/{POST_ID}/index.html", page(f"<h1>{TITLE}</h1>", post_head()))
-        write(root, f"og/journal/{POST_ID}.png", b"\x89PNG", binary=True)
+        write(root, f"journal/{POST_ID}/index.html", page(f"<h1>{TITLE}</h1>" + COVER, post_head()))
+        write(root, f"og/journal/{POST_ID}.jpg", b"\xff\xd8", binary=True)
         write(root, "journal/rss.xml", rss(POST_ID))
     return Path(root)
 
@@ -65,7 +67,7 @@ def manifest(tmp_path, data):
 
 def test_clean_site_passes(tmp_path):
     root = make(tmp_path / "d")
-    assert check(root, manifest(tmp_path, {POST_ID: TITLE})) == []
+    assert check(root, manifest(tmp_path, {POST_ID: {"title": TITLE, "cover": "cover-x"}})) == []
 
 
 def test_site_without_journal_needs_no_feed(tmp_path):
@@ -135,20 +137,20 @@ def test_post_headline_must_match_h1(tmp_path):
 
 def test_post_without_blogposting_fails(tmp_path):
     make(tmp_path)
-    og = f'<meta property="og:image" content="/og/journal/{POST_ID}.png">'
+    og = f'<meta property="og:image" content="/og/journal/{POST_ID}.jpg">'
     write(tmp_path, f"journal/{POST_ID}/index.html", page(f"<h1>{TITLE}</h1>", og))
     assert check(tmp_path) == [f"/journal/{POST_ID}/: no BlogPosting structured data"]
 
 
 def test_post_share_card_missing_from_build_fails(tmp_path):
     make(tmp_path)
-    (tmp_path / "og" / "journal" / f"{POST_ID}.png").unlink()
-    assert check(tmp_path) == [f"/journal/{POST_ID}/: og:image /og/journal/{POST_ID}.png missing from the build"]
+    (tmp_path / "og" / "journal" / f"{POST_ID}.jpg").unlink()
+    assert check(tmp_path) == [f"/journal/{POST_ID}/: og:image /og/journal/{POST_ID}.jpg missing from the build"]
 
 
 def test_stale_share_card_fails_with_manifest(tmp_path):
     root = make(tmp_path / "d")
-    assert check(root, manifest(tmp_path, {POST_ID: "Earlier title"})) == [
+    assert check(root, manifest(tmp_path, {POST_ID: {"title": "Earlier title", "cover": "cover-x"}})) == [
         f"/journal/{POST_ID}/: share card is stale or missing, run python3 scripts/make_og.py --journal"]
 
 
@@ -213,3 +215,17 @@ def test_empty_feed_link_text_does_not_count(tmp_path):
     p = tmp_path / "journal" / "index.html"
     p.write_text(p.read_text(encoding="utf-8").replace("Follow new notes with RSS", ""), encoding="utf-8")
     assert check(tmp_path) == ["/journal/: no visible link to /journal/rss.xml"]
+
+
+def test_share_card_drawn_from_another_cover_is_stale(tmp_path):
+    root = make(tmp_path / "d")
+    m = manifest(tmp_path, {POST_ID: {"title": TITLE, "cover": "cover-old"}})
+    assert check(root, m) == [f"/journal/{POST_ID}/: share card is stale or missing, run python3 scripts/make_og.py --journal"]
+
+
+def test_note_without_cover_figure_is_stale(tmp_path):
+    root = make(tmp_path / "d")
+    p = root / "journal" / POST_ID / "index.html"
+    p.write_text(p.read_text(encoding="utf-8").replace(COVER, ""), encoding="utf-8")
+    m = manifest(tmp_path, {POST_ID: {"title": TITLE, "cover": "cover-x"}})
+    assert check(root, m) == [f"/journal/{POST_ID}/: share card is stale or missing, run python3 scripts/make_og.py --journal"]

@@ -11,7 +11,8 @@
    each with a non-empty answer.
 5. Each journal note declares a BlogPosting whose headline is the page's <h1>, and its
    og:image file exists in the build. With --og-manifest, the note's share card must have been
-   drawn from the current title (scripts/make_og.py writes the manifest).
+   drawn from the current title and cover (scripts/make_og.py writes the manifest; the cover is
+   read from the <figure data-cover> image's file name).
 6. Once the journal exists: /journal/rss.xml parses, links exactly the notes listed on
    /journal/, and every content page advertises it with <link rel="alternate">.
 7. Once the journal exists, /journal/ shows a visible link to /journal/rss.xml.
@@ -39,6 +40,7 @@ _FAQ_SUMMARY = re.compile(r"""(?is)<details\b[^>]*\bclass\s*=\s*["'][^"']*\bfaq-
 _POST_PAGE = re.compile(r"^/journal/([^/]+)/$")
 _POSTS = re.compile(r"""(?is)<ul\b[^>]*\bclass\s*=\s*["'][^"']*\bposts\b[^"']*["'][^>]*>(.*?)</ul>""")
 _HREF = re.compile(r"""(?is)\bhref\s*=\s*["']([^"']+)["']""")
+_COVER = re.compile(r"""(?is)<figure\b[^>]*\bdata-cover\b[^>]*>.*?<img\b[^>]*\bsrc\s*=\s*["']/_astro/([^"'./]+)\.""")
 _FEED_LINK = re.compile(r"""(?is)<a\b[^>]*\bhref\s*=\s*["'](?:https://futurehealthcorp\.com)?/journal/rss\.xml["'][^>]*>(.*?)</a>""")
 
 
@@ -118,7 +120,8 @@ def check(root, og_manifest=None):
             img = _local(html.unescape(og.group(1))) if og else None
             if not img or not (root / img.lstrip("/")).is_file():
                 problems.append(f"{page}: og:image {img or '(none)'} missing from the build")
-            if manifest is not None and manifest.get(nid) != title:
+            cov = _COVER.search(raw)
+            if manifest is not None and manifest.get(nid) != {"title": title, "cover": cov.group(1) if cov else None}:
                 problems.append(f"{page}: share card is stale or missing, run python3 scripts/make_og.py --journal")
         if page == "/journal/" and not any(_text(t) for t in _FEED_LINK.findall(raw)):
             problems.append(f"/journal/: no visible link to {FEED}")
