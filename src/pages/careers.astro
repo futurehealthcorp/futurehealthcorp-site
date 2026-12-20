@@ -2,6 +2,8 @@
 import Base from '../layouts/Base.astro';
 import Heartline from '../components/Heartline.astro';
 import { SITE } from '../lib/site';
+import NotedImage from '../components/NotedImage.astro';
+import board from '../assets/scenes/careers-board.jpg';
 const skills = [
   { title: 'Hardware and sensing', text: 'Designing sensors, microphones and devices that keep working in real rooms and real weather.' },
   { title: 'Signal processing and machine learning', text: 'Turning noisy physiological and audio signals into measurements and models that can be checked.' },
@@ -15,6 +17,7 @@ const skills = [
       <p class="eyebrow">Careers</p>
       <h1 class="page-title">Work on care people can trust.</h1>
       <p class="lede">We are a small team building sensing hardware and AI software for exam rooms, wards and the outdoors. We do not list open roles at the moment, but we want to hear from people who could help.</p>
+      <NotedImage image={board} alt="A whiteboard covered with sketched boxes, arrows and sticky notes" class="board" sizes="(min-width: 800px) 48rem, 100vw" />
       <Heartline variant="divider" />
       <h2>What we look for.</h2>
       <div class="grid-2 spaced">{skills.map((x) => <div><h3>{x.title}</h3><p>{x.text}</p></div>)}</div>
@@ -32,6 +35,7 @@ const skills = [
 </Base>
 
 <style>
+  :global(figure.noted.board) { margin-top: 2rem; max-width: 48rem; }
   .grid-2 { display: grid; gap: 1.5rem 3rem; grid-template-columns: 1fr; }
   @media (min-width: 768px) { .grid-2 { grid-template-columns: repeat(2, 1fr); } }
   h3 { color: var(--ink); }

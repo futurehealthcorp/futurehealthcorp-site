@@ -6,13 +6,13 @@ import { Image } from 'astro:assets';
 import { IMAGE_NOTE_LABEL, type ImageNote } from '../lib/imageNotes';
 interface Props {
   image: ImageMetadata; alt: string; sizes: string;
-  note?: ImageNote; caption?: string; eager?: boolean; cover?: boolean; class?: string;
+  note?: ImageNote; caption?: string; eager?: boolean; cover?: boolean; class?: string; widths?: number[];
 }
-const { image, alt, sizes, note = 'illustrative', caption, eager = false, cover = false, class: cls } = Astro.props;
+const { image, alt, sizes, note = 'illustrative', caption, eager = false, cover = false, class: cls, widths = [480, 800, 1200] } = Astro.props;
 ---
 <figure class:list={['noted', cls]} data-image-note={note} data-cover={cover ? '' : undefined}>
   <div class="frame">
-    <Image src={image} alt={alt} widths={[480, 800, 1200, 1600]} sizes={sizes}
+    <Image src={image} alt={alt} widths={widths} width={widths[widths.length - 1]} quality={72} sizes={sizes}
       loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : undefined} />
     <span class="note">{IMAGE_NOTE_LABEL[note]}</span>
   </div>
@@ -22,7 +22,8 @@ const { image, alt, sizes, note = 'illustrative', caption, eager = false, cover 
 <style>
   .noted { margin: 0; }
   .frame { position: relative; aspect-ratio: 3 / 2; border-radius: var(--radius); overflow: hidden; background: var(--surface); }
-  .frame :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; }
+  /* Reset the article-body image frame (.prose img) when a photo sits inside a note. */
+  .frame :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; }
   .note {
     position: absolute; left: 0.75rem; bottom: 0.75rem;
     font-size: 0.75rem; line-height: 1.4; background: var(--surface); color: var(--ink);

@@ -39,7 +39,7 @@ def shoot(root, out_dir):
                     scrollTo(0, y); await new Promise(r => setTimeout(r, 60));
                   }
                   scrollTo(0, 0);
-                  await Promise.all([...document.images].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })));
+                  await Promise.all([...document.images].filter(i => i.getClientRects().length).map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })));
                 }""")
                 name = (path.strip("/").replace("/", "_") or "home") + f"-{label}.png"
                 page.screenshot(path=str(out_dir / name), full_page=True)

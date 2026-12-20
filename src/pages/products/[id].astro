@@ -7,6 +7,7 @@ import ProductIllustration from '../../components/ProductIllustration.astro';
 import ProductMedia from '../../components/ProductMedia.astro';
 import ContactBand from '../../components/ContactBand.astro';
 import FaqList from '../../components/FaqList.astro';
+import NotedImage from '../../components/NotedImage.astro';
 import { getFaqs, getPostsForProduct, getProducts } from '../../lib/content';
 
 export async function getStaticPaths() {
@@ -43,6 +44,16 @@ const fmt = new Intl.DateTimeFormat('en', { day: 'numeric', month: 'long', year:
       </div>
       <Heartline variant="divider" />
       <div class="prose prose--product"><Content /></div>
+      {product.data.scenes.length > 0 && (
+        <section class="scenes" aria-labelledby="product-scenes">
+          <h2 id="product-scenes">In context</h2>
+          <div class="scene-grid">
+            {product.data.scenes.map((s) => (
+              <NotedImage image={s.image} alt={s.alt} caption={s.caption} sizes="(min-width: 768px) 34rem, 100vw" />
+            ))}
+          </div>
+        </section>
+      )}
       {notes.length > 0 && (
         <section class="journal-block" id="journal" aria-labelledby="product-journal">
           <h2 id="product-journal">From the journal</h2>
@@ -89,6 +100,10 @@ const fmt = new Intl.DateTimeFormat('en', { day: 'numeric', month: 'long', year:
   }
   .faq-block { max-width: 44rem; margin-top: 3.5rem; }
   .faq-block h2 { font-size: 1.375rem; margin-bottom: 0.75rem; }
+  .scenes { margin-top: 3.5rem; }
+  .scenes h2 { font-size: 1.375rem; margin-bottom: 1rem; }
+  .scene-grid { display: grid; gap: 1.5rem; }
+  @media (min-width: 768px) { .scene-grid { grid-template-columns: 1fr 1fr; } }
   .journal-block { max-width: 44rem; margin-top: 3.5rem; scroll-margin-top: 5rem; }
   .journal-block h2 { font-size: 1.375rem; margin-bottom: 0.75rem; }
   .notes { list-style: none; padding: 0; margin: 0; }

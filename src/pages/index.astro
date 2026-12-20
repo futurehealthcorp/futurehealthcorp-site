@@ -4,6 +4,7 @@ import Hero from '../components/Hero.astro';
 import ProductCard from '../components/ProductCard.astro';
 import ContactBand from '../components/ContactBand.astro';
 import FeedLink from '../components/FeedLink.astro';
+import { Image } from 'astro:assets';
 import { countWord } from '../lib/format';
 import { getProducts, getPublishedPosts } from '../lib/content';
 import { homeLd } from '../lib/seo';
@@ -81,7 +82,7 @@ const involve = [
         <h2>Notes on connected care.</h2>
         <ul class="posts">
           {posts.map((p) => (
-            <li><time datetime={p.data.date.toISOString().slice(0, 10)}>{fmt.format(p.data.date)}</time><a href={`/journal/${p.id}/`}>{p.data.title}</a></li>
+            <li><time datetime={p.data.date.toISOString().slice(0, 10)}>{fmt.format(p.data.date)}</time>{p.data.cover && <Image class="thumb" src={p.data.cover} alt="" widths={[160, 320]} width={320} quality={72} sizes="5rem" />}<a href={`/journal/${p.id}/`}>{p.data.title}</a></li>
           ))}
         </ul>
         <p><a class="link-arrow" href="/journal/">All notes</a></p>
@@ -113,6 +114,11 @@ const involve = [
   .card p:last-child { margin: auto 0 0; padding-top: 0.5rem; }
   .principles h3 { color: var(--ink); }
   .posts { list-style: none; padding: 0; margin: 1.5rem 0 0; }
-  .posts li { display: grid; grid-template-columns: 7rem 1fr; gap: 1rem; padding: 0.75rem 0; border-top: 1px solid var(--line); }
+  .posts li { display: grid; grid-template-columns: 7rem 1fr; gap: 1rem; padding: 0.75rem 0; border-top: 1px solid var(--line); align-items: center; }
+  .posts .thumb { display: none; }
+  @media (min-width: 600px) {
+    .posts li { grid-template-columns: 7rem 5rem 1fr; }
+    .posts .thumb { display: block; width: 5rem; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: var(--radius); }
+  }
   .posts time { color: var(--muted); font-size: var(--fs-small); }
 </style>

@@ -6,6 +6,8 @@ import ContactBand from '../../components/ContactBand.astro';
 import StageBadge from '../../components/StageBadge.astro';
 import FeedLink from '../../components/FeedLink.astro';
 import ArticleFigure from '../../components/ArticleFigure.astro';
+import NotedImage from '../../components/NotedImage.astro';
+import { Image } from 'astro:assets';
 import { getProducts, getPublishedPosts } from '../../lib/content';
 import { articleLd, ogImageFor } from '../../lib/seo';
 
@@ -43,6 +45,10 @@ const older = at >= 0 && at + 1 < posts.length ? posts[at + 1] : undefined;
         <h1 class="page-title">{post.data.title}</h1>
         <p class="meta"><time datetime={iso(post.data.date)}>{fmt.format(post.data.date)}</time><span aria-hidden="true"> &middot; </span><span>{minutes} min read</span></p>
         <p class="lede">{post.data.summary}</p>
+        {post.data.cover && post.data.coverAlt && (
+          <NotedImage image={post.data.cover} alt={post.data.coverAlt} cover eager class="cover" widths={[800, 1200, 1600]}
+            sizes="(min-width: 900px) 48rem, 100vw" />
+        )}
         <Heartline variant="divider" />
         {post.data.figure && <ArticleFigure id={post.data.figure} />}
         <Content />
@@ -85,14 +91,17 @@ const older = at >= 0 && at + 1 < posts.length ? posts[at + 1] : undefined;
           {posts.map((p) => (
             <li>
               <time datetime={iso(p.data.date)}>{fmt.format(p.data.date)}</time>
-              <div>
-                <a href={`/journal/${p.id}/`}>{p.data.title}</a>
-                <p>{p.data.summary}</p>
-                {p.data.products.length > 0 && (
-                  <p class="tags">
-                    {p.data.products.map((id) => <a class="tag" href={`/products/${id}/#journal`}>{products.get(id)!.data.name}</a>)}
-                  </p>
-                )}
+              <div class="entry">
+                {p.data.cover && <Image class="thumb" src={p.data.cover} alt="" widths={[240, 480]} width={480} quality={72} sizes="(min-width: 600px) 10rem, 100vw" />}
+                <div>
+                  <a href={`/journal/${p.id}/`}>{p.data.title}</a>
+                  <p>{p.data.summary}</p>
+                  {p.data.products.length > 0 && (
+                    <p class="tags">
+                      {p.data.products.map((id) => <a class="tag" href={`/products/${id}/#journal`}>{products.get(id)!.data.name}</a>)}
+                    </p>
+                  )}
+                </div>
               </div>
             </li>
           ))}
@@ -132,4 +141,9 @@ const older = at >= 0 && at + 1 < posts.length ? posts[at + 1] : undefined;
   .post-nav a { display: flex; flex-direction: column; gap: 0.2rem; text-decoration: none; color: var(--accent); }
   .post-nav .dir { font-size: var(--fs-small); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
   .back { margin-top: 2rem; }
+  :global(figure.noted.cover) { margin: 2rem 0 0; }
+  @media (min-width: 900px) { :global(figure.noted.cover) { margin-inline: -4rem; } }
+  .entry { display: grid; gap: 0.75rem; }
+  .thumb { width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: var(--radius); }
+  @media (min-width: 600px) { .entry { grid-template-columns: 1fr 10rem; align-items: start; } .thumb { order: 2; } }
 </style>

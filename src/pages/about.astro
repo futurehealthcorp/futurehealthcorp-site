@@ -4,6 +4,10 @@ import Heartline from '../components/Heartline.astro';
 import ContactBand from '../components/ContactBand.astro';
 import { getProducts } from '../lib/content';
 import { countWord } from '../lib/format';
+import NotedImage from '../components/NotedImage.astro';
+import room from '../assets/scenes/carefusion-room.jpg';
+import ward from '../assets/scenes/bed-room-night.jpg';
+import camp from '../assets/scenes/outdoor-camp.jpg';
 const products = await getProducts();
 const principles = [
   { title: 'Signal first', text: 'Every product starts with the sensor and the environment it has to work in: an exam room, a ward, a mountain trail. We would rather capture fewer signals well than many signals badly, because no model can recover information the hardware never measured.' },
@@ -25,6 +29,11 @@ const whereLede = (allInDevelopment ? `All ${countWord(products.length).toLowerC
       <p class="eyebrow">About</p>
       <h1 class="page-title">Care that starts with a clear signal.</h1>
       <p class="lede">Future Health builds sensing hardware and AI software for the places where health is looked after: the exam room, the ward and the outdoors.</p>
+      <div class="settings">
+        <NotedImage image={room} alt="A quiet consultation room" caption="The exam room" sizes="(min-width: 768px) 23rem, 100vw" />
+        <NotedImage image={ward} alt="A care room at night with a soft night light" caption="The ward" sizes="(min-width: 768px) 23rem, 100vw" />
+        <NotedImage image={camp} alt="A tent on a mountain plateau at dawn" caption="The outdoors" sizes="(min-width: 768px) 23rem, 100vw" />
+      </div>
       <Heartline variant="divider" />
       <div class="prose">
         <h2>Why we exist</h2>
@@ -65,6 +74,8 @@ const whereLede = (allInDevelopment ? `All ${countWord(products.length).toLowerC
 </Base>
 
 <style>
+  .settings { display: grid; gap: 1.25rem; margin-top: 2.5rem; }
+  @media (min-width: 768px) { .settings { grid-template-columns: repeat(3, 1fr); } }
   .list { list-style: none; padding: 0; margin: 1.5rem 0 0; }
   .list li { display: grid; grid-template-columns: 3rem 1fr; gap: 1rem; padding: 1.5rem 0; border-top: 1px solid var(--line); }
   .list li:first-child { border-top: 0; padding-top: 0.5rem; }
