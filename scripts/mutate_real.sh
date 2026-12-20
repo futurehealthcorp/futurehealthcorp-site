@@ -97,9 +97,11 @@ fresh; sed -i '' 's#(prefers-reduced-motion: no-preference)#(prefers-reduced-mot
 guard "$tmp/d/index.html" "(prefers-reduced-motion: reduce)" "a11y: hero script plays under reduced motion"
 expect_fail "a11y: hero script plays under reduced motion" "video playing under reduced motion" python3 checks/check_a11y.py "$tmp/d"
 
-fresh; dd if=/dev/zero of="$tmp/d/big.bin" bs=1000 count=2100 2>/dev/null
-test -s "$tmp/d/big.bin" || { echo "MUTATION NOT APPLIED budget: 2.1 MB extra file"; exit 2; }
-expect_fail "budget: 2.1 MB extra file" "total " python3 checks/check_budget.py "$tmp/d"
+# Page weight is measured per page in a browser: a page that pulls in an extra 1.1 MB must fail.
+fresh; head -c 1100000 /dev/zero | tr '\0' ' ' > "$tmp/d/big.js"
+sed -i '' 's#</body>#<script src="/big.js"></script></body>#' "$tmp/d/about/index.html"
+guard "$tmp/d/about/index.html" '<script src="/big.js"></script>' "budget: about page pulls in 1.1 MB"
+expect_fail "budget: about page pulls in 1.1 MB" "page /about/: " python3 checks/check_budget.py "$tmp/d"
 
 # Video has its own budget; a bloated re-encode must still be caught.
 fresh; test -s "$tmp/d/media/hero-1920.mp4" || { echo "MUTATION NOT APPLIED budget: 2.1 MB hero video"; exit 2; }
@@ -214,6 +216,27 @@ expect_fail "a11y: small tap target on about" '/about/: tap target a "Tiny" is 2
 fresh; sed -i '' 's#</main>#<p style="font-size:10px">Tiny print</p></main>#' "$tmp/d/platform/index.html"
 guard "$tmp/d/platform/index.html" '>Tiny print</p></main>' "a11y: tiny text on platform"
 expect_fail "a11y: tiny text on platform" '/platform/: text "Tiny print" is 10px' python3 checks/check_a11y.py "$tmp/d"
+
+fresh; python3 - "$tmp/d/products/smart-bed/index.html" <<'PY' || { echo "MUTATION NOT APPLIED a11y: scene photo lost its label"; exit 2; }
+import re, sys
+p = sys.argv[1]; s = open(p, encoding="utf-8").read()
+m = re.search(r'(?is)<section\b[^>]*\bscenes\b[^>]*>.*?</section>', s)
+if not m: sys.exit(1)
+block, n = re.subn(r'\sdata-image-note="[^"]*"', '', m.group(0), count=1)
+if n == 0: sys.exit(1)
+open(p, "w", encoding="utf-8").write(s[:m.start()] + block + s[m.end():])
+PY
+expect_fail "a11y: scene photo lost its label" "/products/smart-bed/: image bed-" python3 checks/check_a11y.py "$tmp/d"
+
+fresh; m="$tmp/manifest.json"; python3 - scripts/og-journal.json "$m" <<'PY' || { echo "MUTATION NOT APPLIED seo: share card from an old cover"; exit 2; }
+import json, sys
+d = json.load(open(sys.argv[1], encoding="utf-8"))
+k = "2026-12-18-one-sentence-not-a-dashboard"
+if k not in d: sys.exit(1)
+d[k]["cover"] = "cover-old"
+json.dump(d, open(sys.argv[2], "w", encoding="utf-8"))
+PY
+expect_fail "seo: share card from an old cover" "/journal/2026-12-18-one-sentence-not-a-dashboard/: share card is stale" python3 checks/check_seo.py "$tmp/d" --og-manifest "$m"
 
 # Unlinked mutants read their terms from the private terms file, so no term is ever written into this repo.
 sites=$(cd .. && pwd)
